@@ -19,6 +19,11 @@
 #topview{position:absolute;z-index:1;top:12px;right:12px;min-height:44px;padding:0 15px;border:1px solid #9aa99c;border-radius:6px;font-weight:600;background:var(--paper);color:var(--ink)}
 #topview[aria-pressed=true]{background:var(--active);color:white}
 .top-view .orbit-steps,.top-view .controls #panmode{display:none}
+@media(max-width:600px) and (orientation:portrait){
+  .top-view .controls{top:66px;bottom:auto;right:12px;flex-direction:column}
+  .top-view .controls button+button{border-left:0;border-top:1px solid var(--rule)}
+  .top-view #legend{bottom:12px}
+}
 .back{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:#17392f;text-decoration:none;font-size:24px}.back:focus-visible{outline:3px solid #216d57}@media(max-width:490px){header .back,header h1{display:inline-flex;vertical-align:middle}}#status:empty{display:none}</style></head><body>
 <header><a class="back" href="../" aria-label="Все материалы трассы">←</a><h1>Ноябрьск — песчаный Ломмел</h1><nav aria-label="Ракурсы"><button data-view="all" aria-pressed="true">Вся трасса</button><label class="sr" for="feature">Посмотреть элемент</label><select id="feature"><option value="all">Выбрать элемент</option></select></nav></header>
 <main id="stage" aria-label="Интерактивная трёхмерная модель трассы"><canvas id="viewport" role="img" aria-label="Трёхмерная модель. Стрелки вращают вид, плюс и минус меняют масштаб." tabindex="0"></canvas><div id="markers" aria-hidden="true"></div><div id="status" role="status">Открываем 3D-модель…</div>

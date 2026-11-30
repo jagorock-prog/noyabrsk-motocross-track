@@ -2,7 +2,7 @@
 
 [Открыть трассу, видео и альбомы](https://jagorock-prog.github.io/noyabrsk-motocross-track/)
 
-Для вращения самого полотна можно также открыть [модель Ноябрьска на GitHub](noyabrsk/track.stl). OBJ с материалами и текстурами и видео в Full HD находятся в [файлах выпуска](https://github.com/jagorock-prog/noyabrsk-motocross-track/releases/tag/v1.0). Распакуйте ZIP целиком и импортируйте `track.obj` в Blender.
+Для вращения самого полотна можно также открыть [модель Ноябрьска на GitHub](noyabrsk/track.stl). Видео проезда с предстартового парка доступны для [исходной трассы](https://jagorock-prog.github.io/noyabrsk-motocross-track/noyabrsk/lap.mp4) и [песчаной версии](https://jagorock-prog.github.io/noyabrsk-motocross-track/sand/lap.mp4). OBJ предыдущей версии с материалами и текстурами сохранён в [файлах выпуска](https://github.com/jagorock-prog/noyabrsk-motocross-track/releases/tag/v1.0). Распакуйте ZIP целиком и импортируйте `track.obj` в Blender.
 
 Исходная модель сохраняет план Ноябрьска и размеры, указанные для проекта. Перепад естественного рельефа вдоль оси — около 11,1 м по архивной карте высот. Геометрия предназначена для визуального согласования с тренером. Для строительства нужны полевые обмеры и проверка профилей на месте.
 

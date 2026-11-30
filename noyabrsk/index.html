@@ -1,51 +1,5 @@
-<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light"><title>Мототрасса Ноябрьска · рельеф и размеры</title>
-<style>
-:root{color-scheme:light;--paper:#eff3ee;--ink:#18332c;--mute:#475d55;--rule:#cccec2;--active:#17392f;--accent:#e9b86d;font:15px/1.45 "PT Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}header,footer{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:18px;background:var(--paper)}header{padding:14px 25px;border-bottom:1px solid var(--rule)}h1{font-weight:650;font-size:clamp(19px,2.1vw,29px);letter-spacing:-.045em;line-height:1.1;margin:0}nav{display:flex;align-items:center;gap:2px}button{font:inherit;color:var(--ink);cursor:pointer;border:0;background:transparent;touch-action:manipulation}nav button{font-size:14px;font-weight:610;border-radius:6px;min-height:42px;padding:0 16px}button:hover{background:#e6e8df}button[aria-pressed=true]{background:var(--active);color:#fff}button:focus-visible,canvas:focus-visible{outline:3px solid #a3580a;outline-offset:-3px}button:disabled{opacity:.5;cursor:wait}#stage{flex:1;min-height:0;position:relative;overflow:hidden;background:#dfdfd3}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.controls{position:absolute;right:19px;bottom:20px;background:var(--paper);border:1px solid var(--rule);border-radius:7px;display:flex;overflow:hidden;box-shadow:0 4px 16px #18221b24}.controls button{min-width:44px;height:44px;display:grid;place-items:center}.controls button+button{border-left:1px solid var(--rule)}.controls svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}footer{padding:12px 25px;border-top:1px solid var(--rule);font-size:13px;color:var(--mute);min-height:48px}#detail{color:var(--ink);font-weight:570}#guide{white-space:nowrap}#status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:10px 16px;border-radius:6px;background:var(--paper);text-align:center;z-index:5}#markers{pointer-events:none;position:absolute;inset:0;overflow:hidden}.marker{position:absolute;top:0;left:0;transform:translate(-50%,-100%);min-width:32px;padding:3px 7px;margin-top:-8px;border:1px solid #f4c785;background:#2a382d;color:#ffe2a8;font-weight:660;font-size:12px;border-radius:4px;text-align:center;white-space:nowrap;box-shadow:0 2px 5px #15211645}.marker:after{content:'';position:absolute;width:1px;height:var(--leader-length,9px);background:#ffdb9c;top:100%;left:50%}.compact{display:none}#help{position:absolute;bottom:75px;right:19px;max-width:min(350px,calc(100% - 32px));padding:14px 18px;background:var(--paper);border:1px solid var(--rule);border-radius:7px;box-shadow:0 6px 20px #15211624;font-size:14px;z-index:3}#help p{margin:3px 0}#help p+p{margin-top:8px}[hidden]{display:none!important}
-@media(max-width:730px){header{flex-wrap:wrap;gap:8px;padding:11px 15px}header nav{margin-left:auto}nav button{padding:0 10px;min-height:44px}.controls{right:12px;bottom:12px}footer{padding:9px 15px;min-height:43px}#guide{display:none}#help{right:12px;bottom:67px}.compact{display:block}}
-@media(max-width:490px){header{padding:11px 14px 7px;display:block}header nav{margin-top:8px}nav button{flex:1;padding:0 8px}nav button:first-child{flex:1.4}.controls button{min-width:44px}.marker{min-width:25px;font-size:12px}}
-@media(prefers-reduced-motion:no-preference){button{transition:background-color .12s ease,color .12s ease}}
-#feature{font:inherit;font-weight:580;max-width:190px;min-height:44px;padding:0 8px;margin-left:8px;border:1px solid #a7b5ad;border-radius:6px;color:var(--ink);background:var(--paper)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#legend{position:absolute;left:15px;bottom:18px;padding:6px 9px;background:#f4f6f0ed;border:1px solid #b9c3b9;border-radius:5px;font-size:12px;color:#23332e;pointer-events:none}#legend i{display:inline-block;width:14px;height:4px;vertical-align:middle;margin:0 4px 1px 0}#legend i:nth-child(2){margin-left:10px}@media(max-width:600px){#legend{left:8px;bottom:66px;font-size:12px}#feature{min-width:150px;max-width:195px;flex:1}}@media(max-width:490px){nav button:first-child{flex:0 1 auto;padding:0 14px}}
-.orbit-steps,.controls #panmode{display:none}
-.touch-ui .orbit-steps{position:absolute;inset:50% 10px auto;transform:translateY(-50%);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
-.orbit-steps button{width:44px;height:44px;display:grid;place-items:center;pointer-events:auto;border:1px solid #9aa99c;border-radius:50%;background:var(--paper);color:var(--ink)}
-.orbit-steps svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.orbit-steps button:active{background:var(--active);color:white}
-.touch-ui .controls #panmode{display:grid;padding:0 10px;font-size:14px;font-weight:600}
-.touch-ui footer{display:block}.touch-ui #guide{display:block;margin-top:2px;font-size:12px}
-.touch-ui #stage{overscroll-behavior:contain}
-@media(max-width:600px){header nav{min-width:0}.touch-ui #feature{min-width:0;max-width:100%;flex:1 1 130px}}
-@media(max-height:450px){.touch-ui #guide{display:none}}
-#topview{position:absolute;z-index:1;top:12px;right:12px;min-height:44px;padding:0 15px;border:1px solid #9aa99c;border-radius:6px;font-weight:600;background:var(--paper);color:var(--ink)}
-#topview[aria-pressed=true]{background:var(--active);color:white}
-.top-view .orbit-steps,.top-view .controls #panmode{display:none}
-@media(max-width:600px) and (orientation:portrait){
-  .top-view .controls{top:66px;bottom:auto;right:12px;flex-direction:column}
-  .top-view .controls button+button{border-left:0;border-top:1px solid var(--rule)}
-  .top-view #legend{bottom:12px}
-}
-.back{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:#17392f;text-decoration:none;font-size:24px}.back:focus-visible{outline:3px solid #216d57}@media(max-width:490px){header .back,header h1{display:inline-flex;vertical-align:middle}}#status:empty{display:none}
-footer .park-plan{flex:none;display:inline-flex;align-items:center;min-height:44px;color:#215643;text-decoration:underline;text-underline-offset:3px;font-weight:600}
-.park-plan:focus-visible{outline:2px solid #216d57;outline-offset:2px}
-footer #guide{margin-left:auto}
-.touch-ui footer{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
-.touch-ui footer #guide{margin-left:0;grid-column:1}
-.touch-ui footer .park-plan{grid-column:2;grid-row:1 / 3}
-@media(max-width:730px){footer .park-plan{margin-left:auto}}
-@media(max-width:490px){.touch-ui footer{padding-top:3px;padding-bottom:3px}.touch-ui footer #guide{font-size:11px}.park-plan{font-size:13px}}
-
-footer .park-links{display:flex;align-items:center;gap:12px}
-footer .park-links .park-plan{margin-left:0}
-footer .lap-link{white-space:nowrap}
-.touch-ui footer .park-links{grid-column:2;grid-row:1/3}
-@media(max-width:730px){footer .park-links{margin-left:auto}}
-</style></head><body>
-<header><a class="back" href="../" aria-label="Все материалы трассы">←</a><h1>Мототрасса Ноябрьска</h1><nav aria-label="Ракурсы"><button data-view="all" aria-pressed="true">Вся трасса</button><label class="sr" for="feature">Выбрать элемент или ракурс трассы</label><select id="feature"><option value="all">Выбрать элемент</option><option value="Camera_Start_Area">Старт и паддок</option><optgroup label="Трибуна № 5"><option value="Camera_Stand_Finish">К финишу</option><option value="Camera_Stand_Course">Вдоль трассы</option></optgroup></select></nav></header>
-<main id="stage" aria-label="Интерактивная трёхмерная модель трассы"><canvas id="viewport" role="img" aria-label="Трёхмерная модель. Стрелки вращают вид, плюс и минус меняют масштаб." tabindex="0"></canvas><div id="markers" aria-hidden="true"></div><div id="status" role="status">Открываем 3D-модель…</div>
-<button id="topview" type="button" data-view="top" aria-pressed="false" disabled>Сверху</button>
-<div class="orbit-steps" role="group" aria-label="Поворот камеры"><button id="turnleft" type="button" aria-label="Повернуть влево на 15°" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><button id="turnright" type="button" aria-label="Повернуть вправо на 15°" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div>
-<div id="legend"><i style="background:#a53bdb"></i>Старт<i style="background:#2679f5"></i>Зрители у старта</div><div class="controls" role="group" aria-label="Управление видом">
-<button id="panmode" type="button" title="Сдвиг одним пальцем" aria-label="Сдвиг одним пальцем" aria-pressed="false" disabled>Сдвиг</button><button id="zoomout" title="Отдалить (−)" aria-label="Отдалить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="zoomin" title="Приблизить (+)" aria-label="Приблизить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg></button><button id="labels" title="Показать или скрыть метки" aria-label="Метки трамплинов" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V4m0 1c4-3 8 3 14 0v9c-6 3-10-3-14 0"/></svg></button><button id="info" title="Управление" aria-label="Подсказки по управлению" aria-expanded="false" aria-controls="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.4 2.4 0 0 1 4.7.6c0 1.8-2.5 2.2-2.5 4M12 17h.01"/></svg></button></div>
-<div id="help" hidden><p>Вращение — перетаскивание. Сдвиг — правая кнопка мыши или Shift с перетаскиванием. Масштаб — колесо.</p><p>Вращайте одним пальцем или нажимайте боковые стрелки для поворота на 15°. Ведите два пальца вместе, чтобы передвинуть карту. Разводите или сводите их для масштаба. «Сдвиг» позволяет перемещать карту и одним пальцем. «Сверху» показывает весь круг, «Вся трасса» возвращает объёмный вид.</p><p>На клавиатуре используйте стрелки, + и −. Клавиша «Домой» возвращает весь круг.</p><p><a href="./stand.jpg">Рендер с трибуны № 5</a></p></div></main>
-<footer><span id="detail" role="status">Рельеф по карте высот · размеры по данным с трассы</span><span id="guide">Перетащите для вращения · колесо меняет масштаб</span><div class="park-links"><a class="park-plan lap-link" href="./lap.mp4">Видео круга</a><a class="park-plan" href="../park-plan.pdf">План парка</a></div></footer>
-<script src="./course.js?v=16c0fa8d3f"></script></body></html>
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Песчаная трасса Ноябрьска</title>
+<link rel="canonical" href="../sand/"><script>location.replace('../sand/'+location.search+location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0;url=../sand/"></noscript>
+</head><body><p><a href="../sand/">Открыть песчаную трассу Ноябрьска</a></p></body></html>

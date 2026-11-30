@@ -1,17 +1,11 @@
-# Мотокроссовая трасса Ноябрьска
+# Песчаная трасса Ноябрьска
 
-[Открыть трассу, видео и альбомы](https://jagorock-prog.github.io/noyabrsk-motocross-track/)
+[3D-карта и полный проезд](https://jagorock-prog.github.io/noyabrsk-motocross-track/) · [Старт и паддок](https://jagorock-prog.github.io/noyabrsk-motocross-track/sand/?view=Camera_Start_Area) · [Сосны у приземления](https://jagorock-prog.github.io/noyabrsk-motocross-track/sand/?view=Camera_Landing_Pines)
 
-Для вращения самого полотна можно также открыть [модель Ноябрьска на GitHub](noyabrsk/track.stl). Видео проезда с предстартового парка доступны для [исходной трассы](https://jagorock-prog.github.io/noyabrsk-motocross-track/noyabrsk/lap.mp4) и [песчаной версии](https://jagorock-prog.github.io/noyabrsk-motocross-track/sand/lap.mp4). OBJ предыдущей версии с материалами и текстурами сохранён в [файлах выпуска](https://github.com/jagorock-prog/noyabrsk-motocross-track/releases/tag/v1.0). Распакуйте ZIP целиком и импортируйте `track.obj` в Blender.
+[Скачать модель GLB](https://jagorock-prog.github.io/noyabrsk-motocross-track/sand/track.glb) · [Скачать видео](https://jagorock-prog.github.io/noyabrsk-motocross-track/sand/lap.mp4) · [Схема мотопарка](https://jagorock-prog.github.io/noyabrsk-motocross-track/park-plan.pdf)
 
-Исходная модель сохраняет план Ноябрьска и размеры, указанные для проекта. Перепад естественного рельефа вдоль оси — около 11,1 м по архивной карте высот. Геометрия предназначена для визуального согласования с тренером. Для строительства нужны полевые обмеры и проверка профилей на месте.
+Круг длиной 1,31 км проходит шесть спроектированных песчаных секций и возвращается на прежнюю финишную прямую с трамплинами № 9, 10 и 1. [Элементы и профили](https://jagorock-prog.github.io/noyabrsk-motocross-track/sand/elements.pdf) · [Таблица участков](https://jagorock-prog.github.io/noyabrsk-motocross-track/sand/sections.csv).
 
-В эксперименте «Ноябрьск × Ломмел» изменены четыре элемента. Источник их профилей — [MXS GP: Lommel, Hans Häggqvist](https://forum.mxsimulator.com/viewtopic.php?t=34563). Профили реплики для мотосимулятора масштабированы и совмещены с рельефом Ноябрьска. [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+[Скачать OBJ с текстурами](https://github.com/jagorock-prog/noyabrsk-motocross-track/releases/download/v3.0-noyabrsk-gp/track-obj.zip) · [Рельеф игровых реплик](https://jagorock-prog.github.io/noyabrsk-motocross-track/game-replicas.csv) · [База 19 трасс MXGP](https://jagorock-prog.github.io/noyabrsk-motocross-track/mxgp-2026.csv) · [Справочник](https://jagorock-prog.github.io/noyabrsk-motocross-track/mxgp-2026.pdf) · [Связки игровой реплики Ломмела](https://jagorock-prog.github.io/noyabrsk-motocross-track/game-lommel.csv).
 
-[Лицензионные сведения](CREDITS.txt)
-
-## Полный песчаный вариант
-
-[Вращать трассу](https://jagorock-prog.github.io/noyabrsk-motocross-track/sand/). Взяты все 40 межстворных участков игровой реплики. Их порядок и масштаб адаптированы к кругу Ноябрьска. Песчаные колеи, наружные валы и финишный стол спроектированы для этого варианта. [Таблица соответствий](sand/sections.csv). Производная работа распространяется на условиях CC BY-NC-SA 4.0.
-
-Сверка центральной линии выделила отдельный максимум у 19 из 32 исходных гребней. Из 18 исходных дуг 14 легли на поворот, из них 6 сохранили направление. [Сверка 50 признаков](sand/features.csv). Финишный створ 11 перенесён на местный финиш. В песчаном проекте 26 м от вылета до начала приёмного ската. Оценочная геометрия для обсуждения с тренером.
+Исходный рельеф реплики MXS GP: Lommel для сохранённой части создал Hans Häggqvist. Профили и масштаб адаптированы к кругу Ноябрьска. Песчаная версия распространяется на условиях CC BY-NC-SA 4.0. [Авторы и лицензии](CREDITS.txt).

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#eff3ee">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Ноябрьск: проверка PUSSY / PRO</title>
+</head>
+<body>
+  <header>
+    <a class="back" href="../" aria-label="Все материалы трассы">←</a>
+    <h1>Ноябрьск: PUSSY / PRO</h1>
+    <div class="variant" role="group" aria-label="Вариант трассы">
+      <button type="button" data-variant="PUSSY" aria-pressed="true" disabled>PUSSY</button>
+      <button type="button" data-variant="PRO" aria-pressed="false" disabled>PRO</button>
+    </div>
+    <div class="point-picker">
+      <label for="point-select">Перейти к элементу или повороту</label>
+      <select id="point-select" disabled>
+        <option value="">Выбрать элемент или поворот</option>
+      </select>
+    </div>
+  </header>
+  <main id="stage" aria-label="Интерактивная 3D-модель трассы">
+    <canvas id="viewport" tabindex="0" role="img" aria-label="Трёхмерная карта трассы. Перетаскивайте для вращения, используйте колесо для масштаба."></canvas>
+    <div id="markers" aria-label="Точки трассы"></div>
+    <div id="status" role="status" aria-live="polite">Загружаем трассу: 0%</div>
+    <div class="view-controls" role="group" aria-label="Ракурс и слои">
+      <button id="overview" type="button" aria-pressed="true" disabled>Общий вид</button>
+      <button id="top-view" type="button" aria-pressed="false" disabled>Сверху</button>
+      <button id="collision" type="button" aria-pressed="false" disabled>Коллизия</button>
+      <button id="turns" type="button" aria-pressed="false" disabled>Повороты</button>
+    </div>
+    <div class="ride-panel" aria-label="Проезд по кругу">
+      <button id="ride-toggle" type="button" aria-pressed="false" disabled>Запустить круг</button>
+      <div class="progress-wrap">
+        <label class="sr" for="ride-progress">Положение на круге</label>
+        <input id="ride-progress" type="range" min="0" max="1000" value="0" disabled>
+        <output id="ride-distance" for="ride-progress">0 / 1550 м</output>
+      </div>
+      <label class="sr" for="ride-speed">Скорость проезда</label>
+      <select id="ride-speed" disabled>
+        <option value="0.5">0,5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+      </select>
+    </div>
+  </main>
+  <footer>
+    <span id="detail" role="status">1,55 км, 13 зон, 14 ключевых поворотов</span>
+    <span class="guide">T и A - элементы, S - повороты. Повороты включаются отдельной кнопкой</span>
+    <a id="download" href="./pussy.glb" download>Скачать текущий GLB</a>
+  </footer>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.182.0/examples/jsm/"}}
+  </script>
+  <script type="module" src="./viewer.js"></script>
+</body>
+</html>

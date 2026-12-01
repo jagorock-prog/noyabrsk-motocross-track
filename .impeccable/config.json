@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "gameprep/index.html"
+        ],
+        "createdAt": "2026-12-01T12:13:29.651Z",
+        "reason": "Rendered UI verified: wrapper has 3px inset and 44px buttons with internal padding; detector wrapper heuristic is a false positive"
+      }
+    ]
+  }
+}

@@ -17,6 +17,7 @@ const rideButton = find('#ride-toggle');
 const progress = find('#ride-progress');
 const distanceOutput = find('#ride-distance');
 const speedSelect = find('#ride-speed');
+const ridePanel = find('.ride-panel');
 const download = find('#download');
 const variantButtons = [...document.querySelectorAll('[data-variant]')];
 const interactive = [pointSelect, overviewButton, topButton, collisionButton, turnsButton, rideButton, progress, speedSelect, ...variantButtons];
@@ -68,7 +69,11 @@ const state = {
   station: 0,
   turnsVisible: false
 };
-const modelUrls = { PUSSY: './pussy.glb', PRO: './pro.glb' };
+const assetVersion = 'mx-bikes-fine-pbr-transformer-20261201';
+const modelUrls = {
+  PUSSY: `./pussy.glb?v=${assetVersion}`,
+  PRO: `./pro.glb?v=${assetVersion}`
+};
 const pointWorld = ([x, y, z]) => new THREE.Vector3(x, z, -y);
 
 function resize() {
@@ -79,14 +84,30 @@ function resize() {
 }
 
 function routePoints() { return state.data.routes[state.variant].points; }
+function ridePoints() { return state.data.ride_routes[state.variant].points; }
 
 function sampleRoute(station) {
   const points = routePoints();
   const length = state.data.length_m;
   const wrapped = ((station % length) + length) % length;
-  const index = Math.floor(wrapped);
-  const fraction = wrapped - index;
+  const position = wrapped / length * points.length;
+  const index = Math.floor(position);
+  const fraction = position - index;
   return pointWorld(points[index % points.length]).lerp(pointWorld(points[(index + 1) % points.length]), fraction);
+}
+
+function sampleRide(station) {
+  const points = ridePoints();
+  const length = state.data.ride_length_m;
+  const clamped = THREE.MathUtils.clamp(station, 0, length);
+  const position = clamped / length * (points.length - 1);
+  const index = Math.min(points.length - 2, Math.floor(position));
+  return pointWorld(points[index]).lerp(pointWorld(points[index + 1]), position - index);
+}
+
+function mainToRideStation(station) {
+  const lapOffset = ((station - state.data.merge_station_m) % state.data.length_m + state.data.length_m) % state.data.length_m;
+  return state.data.start_length_m + lapOffset;
 }
 
 function cameraForPoint(station) {
@@ -116,7 +137,7 @@ function showOverview(top = false) {
   pointSelect.value = '';
   updateMarkerSelection();
   const routeBox = new THREE.Box3();
-  routePoints().forEach(point => routeBox.expandByPoint(pointWorld(point)));
+  ridePoints().forEach(point => routeBox.expandByPoint(pointWorld(point)));
   const sphere = routeBox.getBoundingSphere(new THREE.Sphere());
   const radius = Math.max(sphere.radius, 100);
   const tangent = Math.tan(THREE.MathUtils.degToRad((top ? 38 : 48) / 2));
@@ -130,7 +151,7 @@ function showOverview(top = false) {
   controls.maxPolarAngle = top ? .001 : Math.PI * .495;
   applyCamera(position, sphere.center);
   setPressed(top ? 'top' : 'overview');
-  detail.textContent = top ? 'Весь круг сверху' : `Весь круг ${state.variant}: 1,55 км`;
+  detail.textContent = top ? 'Стартовая прямая и весь круг сверху' : `Старт + круг ${state.variant}: ${(state.data.ride_length_m / 1000).toFixed(2)} км`;
 }
 
 function focusPoint(id) {
@@ -139,8 +160,8 @@ function focusPoint(id) {
   pauseRide();
   state.viewMode = 'point';
   state.selected = id;
-  state.station = point.station_m;
-  progress.value = String(Math.round(state.station / state.data.length_m * 1000));
+  state.station = mainToRideStation(point.station_m);
+  progress.value = String(Math.round(state.station / state.data.ride_length_m * 1000));
   updateDistance();
   pointSelect.value = id;
   controls.maxPolarAngle = Math.PI * .495;
@@ -198,6 +219,14 @@ function updateMarkers() {
   const height = stage.clientHeight;
   const projected = new THREE.Vector3();
   const cameraDirection = new THREE.Vector3();
+  const stageRect = stage.getBoundingClientRect();
+  const panelRect = ridePanel.getBoundingClientRect();
+  const panel = {
+    left: panelRect.left - stageRect.left,
+    right: panelRect.right - stageRect.left,
+    top: panelRect.top - stageRect.top,
+    bottom: panelRect.bottom - stageRect.top
+  };
   camera.getWorldDirection(cameraDirection);
   const occupied = [];
   const ordered = [...state.markers].sort((first, second) => {
@@ -219,7 +248,8 @@ function updateMarkers() {
     const outside = projected.z > 1 || pixelX < 28 || pixelX > width - 28 || pixelY < 28 || pixelY > height - 28;
     const rectangle = { left: pixelX - 24, right: pixelX + 24, top: pixelY - 24, bottom: pixelY + 24 };
     const overlaps = occupied.some(item => rectangle.left < item.right && rectangle.right > item.left && rectangle.top < item.bottom && rectangle.bottom > item.top);
-    marker.button.hidden = behind || outside || (overlaps && marker.id !== state.selected);
+    const underRidePanel = rectangle.left < panel.right && rectangle.right > panel.left && rectangle.top < panel.bottom && rectangle.bottom > panel.top;
+    marker.button.hidden = behind || outside || underRidePanel || (overlaps && marker.id !== state.selected);
     if (!marker.button.hidden) {
       occupied.push(rectangle);
       marker.button.style.left = `${pixelX}px`;
@@ -279,8 +309,8 @@ async function switchVariant(variant) {
       showOverview(false);
     } else {
       state.viewMode = 'ride';
-      state.station = Math.min(keepStation, state.data.length_m);
-      progress.value = String(Math.round(state.station / state.data.length_m * 1000));
+      state.station = Math.min(keepStation, state.data.ride_length_m);
+      progress.value = String(Math.round(state.station / state.data.ride_length_m * 1000));
       updateDistance();
       controls.enabled = true;
       camera.fov = 66;
@@ -301,12 +331,12 @@ async function switchVariant(variant) {
 }
 
 function updateDistance() {
-  distanceOutput.textContent = `${Math.round(state.station)} / ${Math.round(state.data.length_m)} м`;
+  distanceOutput.textContent = `${Math.round(state.station)} / ${Math.round(state.data.ride_length_m)} м`;
 }
 
 function updateRideCamera() {
-  const eye = sampleRoute(state.station).add(new THREE.Vector3(0, 2.2, 0));
-  const target = sampleRoute(state.station + 11).add(new THREE.Vector3(0, 1.35, 0));
+  const eye = sampleRide(state.station).add(new THREE.Vector3(0, 2.2, 0));
+  const target = sampleRide(Math.min(state.station + 11, state.data.ride_length_m)).add(new THREE.Vector3(0, 1.35, 0));
   camera.position.copy(eye);
   camera.lookAt(target);
   controls.target.copy(target);
@@ -314,7 +344,7 @@ function updateRideCamera() {
 
 function startRide() {
   if (!state.data || !state.model) return;
-  if (state.station >= state.data.length_m - 1) state.station = 0;
+  if (state.station >= state.data.ride_length_m - 1) state.station = 0;
   state.riding = true;
   state.viewMode = 'ride';
   state.selected = null;
@@ -326,7 +356,7 @@ function startRide() {
   rideButton.textContent = 'Пауза';
   rideButton.setAttribute('aria-pressed', 'true');
   setPressed('ride');
-  detail.textContent = `Проезд ${state.variant}: полный круг`;
+  detail.textContent = `Проезд ${state.variant}: стартовая решётка → стартовая прямая → полный круг`;
   clock.getDelta();
 }
 
@@ -334,22 +364,22 @@ function pauseRide() {
   if (!state.riding) return;
   state.riding = false;
   controls.enabled = true;
-  controls.target.copy(sampleRoute(state.station + 11));
+  controls.target.copy(sampleRide(Math.min(state.station + 11, state.data.ride_length_m)));
   controls.update();
-  rideButton.textContent = state.station > 0 ? 'Продолжить' : 'Запустить круг';
+  rideButton.textContent = state.station > 0 ? 'Продолжить' : 'Запустить старт и круг';
   rideButton.setAttribute('aria-pressed', 'false');
   detail.textContent = `Пауза на ${Math.round(state.station)} м, ${state.variant}`;
 }
 
 function finishRide() {
   state.riding = false;
-  state.station = state.data.length_m;
+  state.station = state.data.ride_length_m;
   progress.value = '1000';
   updateDistance();
   controls.enabled = true;
   rideButton.textContent = 'Повторить круг';
   rideButton.setAttribute('aria-pressed', 'false');
-  detail.textContent = `Круг ${state.variant} завершён: 1,55 км`;
+  detail.textContent = `Старт и круг ${state.variant} завершены: ${(state.data.ride_length_m / 1000).toFixed(2)} км`;
 }
 
 function toggleRide() { state.riding ? pauseRide() : startRide(); }
@@ -365,7 +395,7 @@ progress.addEventListener('input', () => {
   state.selected = null;
   pointSelect.value = '';
   updateMarkerSelection();
-  state.station = Number(progress.value) / 1000 * state.data.length_m;
+  state.station = Number(progress.value) / 1000 * state.data.ride_length_m;
   updateDistance();
   updateRideCamera();
   setPressed('ride');
@@ -394,10 +424,10 @@ function animate() {
   const delta = Math.min(clock.getDelta(), .05);
   if (state.riding) {
     state.station += delta * 13.9 * Number(speedSelect.value);
-    if (state.station >= state.data.length_m) {
+    if (state.station >= state.data.ride_length_m) {
       finishRide();
     }
-    progress.value = String(Math.round(state.station / state.data.length_m * 1000));
+    progress.value = String(Math.round(state.station / state.data.ride_length_m * 1000));
     updateDistance();
     updateRideCamera();
   } else {
@@ -410,7 +440,7 @@ function animate() {
 async function boot() {
   resize();
   try {
-    const response = await fetch('./route.json');
+    const response = await fetch(`./route.json?v=${assetVersion}`);
     if (!response.ok) throw new Error(`route.json: ${response.status}`);
     state.data = await response.json();
     createPointOptions();

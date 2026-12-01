@@ -34,12 +34,12 @@
       <button id="collision" type="button" aria-pressed="false" disabled>Коллизия</button>
       <button id="turns" type="button" aria-pressed="false" disabled>Повороты</button>
     </div>
-    <div class="ride-panel" aria-label="Проезд по кругу">
-      <button id="ride-toggle" type="button" aria-pressed="false" disabled>Запустить круг</button>
+    <div class="ride-panel" aria-label="Проезд от стартовой решётки по полному кругу">
+      <button id="ride-toggle" type="button" aria-pressed="false" disabled>Запустить старт и круг</button>
       <div class="progress-wrap">
-        <label class="sr" for="ride-progress">Положение на круге</label>
+        <label class="sr" for="ride-progress">Положение на стартовой прямой и круге</label>
         <input id="ride-progress" type="range" min="0" max="1000" value="0" disabled>
-        <output id="ride-distance" for="ride-progress">0 / 1550 м</output>
+        <output id="ride-distance" for="ride-progress">0 / 1682 м</output>
       </div>
       <label class="sr" for="ride-speed">Скорость проезда</label>
       <select id="ride-speed" disabled>
@@ -50,7 +50,7 @@
     </div>
   </main>
   <footer>
-    <span id="detail" role="status">1,55 км, 13 зон, 14 ключевых поворотов</span>
+    <span id="detail" role="status">1,68 км со стартовой прямой, 13 зон, 14 ключевых поворотов</span>
     <span class="guide">T и A - элементы, S - повороты. Повороты включаются отдельной кнопкой</span>
     <a id="download" href="./pussy.glb" download>Скачать текущий GLB</a>
   </footer>

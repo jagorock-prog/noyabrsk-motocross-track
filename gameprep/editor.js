@@ -407,8 +407,8 @@ function onPointerMove(event) {
       item.angle_deg = normalizeAngle(-(Math.atan2(point[1] - center[1], point[0] - center[0]) * 180 / Math.PI + 90));
     }
   }
-  validateLayout();
-  renderMap();
+  if (identifier === '__route__') renderRoute();
+  else renderObjects();
   updateInspector();
 }
 
@@ -417,7 +417,10 @@ function endPointer(event) {
   state.drag = null;
   svg.classList.remove('is-dragging');
   if (svg.hasPointerCapture(event.pointerId)) svg.releasePointerCapture(event.pointerId);
+  validateLayout();
+  renderMap();
   renderList();
+  updateInspector();
 }
 
 function beginPan(event) {

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#12211d">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./editor.css">
+  <title>Ноябрьск — редактор генплана</title>
+</head>
+<body>
+  <header class="toolbar">
+    <a class="back" href="./" aria-label="Вернуться к 3D-модели">3D</a>
+    <div class="title-block">
+      <h1>Редактор генплана</h1>
+      <span id="layout-state" class="state-badge">Загрузка</span>
+    </div>
+    <div class="history-actions" aria-label="История изменений">
+      <button id="undo" type="button" disabled>Отменить</button>
+      <button id="redo" type="button" disabled>Вернуть</button>
+      <button id="reset" type="button" disabled>Исходная схема</button>
+    </div>
+    <div class="file-actions" aria-label="Файлы">
+      <label class="button" for="load-layout">Загрузить JSON</label>
+      <input id="load-layout" type="file" accept="application/json,.json" hidden>
+      <button id="save-layout" type="button" disabled>Сохранить JSON</button>
+      <button id="export-png" type="button" disabled>Экспорт PNG</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="objects-panel" aria-label="Объекты генплана">
+      <div class="panel-heading">
+        <div>
+          <h2>Объекты</h2>
+          <p>Размеры зафиксированы</p>
+        </div>
+        <button id="close-objects" class="mobile-close" type="button">Закрыть</button>
+      </div>
+      <label class="search-field">
+        <span>Поиск</span>
+        <input id="object-search" type="search" placeholder="Парковка, трибуна…">
+      </label>
+      <div id="object-list" class="object-list" role="listbox" aria-label="Список объектов"></div>
+    </aside>
+
+    <section class="map-stage" aria-label="Спутниковая карта и объекты">
+      <svg id="editor-map" tabindex="0" role="application" aria-label="Редактор объектов на спутниковой карте">
+        <image id="base-image" x="0" y="0" preserveAspectRatio="none"></image>
+        <g id="route-layer"></g>
+        <g id="object-layer"></g>
+      </svg>
+      <div id="map-message" class="map-message" role="status" aria-live="polite">Загружаем схему…</div>
+      <div class="map-tools" aria-label="Инструменты карты">
+        <button id="zoom-in" type="button" aria-label="Приблизить">Ближе</button>
+        <button id="zoom-out" type="button" aria-label="Отдалить">Дальше</button>
+        <button id="fit-map" type="button">Весь участок</button>
+      </div>
+      <div class="mobile-panels" aria-label="Панели редактора">
+        <button id="open-objects" type="button">Объекты</button>
+        <button id="open-inspector" type="button">Параметры</button>
+      </div>
+    </section>
+
+    <aside id="inspector" class="inspector" aria-label="Параметры выбранного объекта">
+      <div class="panel-heading">
+        <div>
+          <h2>Параметры</h2>
+          <p id="selected-category">Выберите объект</p>
+        </div>
+        <button id="close-inspector" class="mobile-close" type="button">Закрыть</button>
+      </div>
+      <div id="empty-inspector" class="empty-inspector">
+        Нажмите объект на карте или в списке. Перетаскивайте мышью; стрелки сдвигают на 0,25 м, Shift — на 1 м.
+      </div>
+      <form id="object-form" hidden>
+        <h3 id="selected-name"></h3>
+        <div class="field-grid">
+          <label><span>X, UTM</span><input id="coord-x" type="number" step="0.01"></label>
+          <label><span>Y, UTM</span><input id="coord-y" type="number" step="0.01"></label>
+          <label class="full"><span>Угол</span><input id="angle" type="number" step="0.1" min="-180" max="180"></label>
+        </div>
+        <div class="fixed-size">
+          <span>Фиксированный размер</span>
+          <strong id="fixed-dimensions"></strong>
+          <small>Изменение ширины и длины отключено</small>
+        </div>
+        <label class="toggle-row"><input id="object-visible" type="checkbox">Показывать объект</label>
+        <label class="toggle-row"><input id="object-locked" type="checkbox">Зафиксировать положение</label>
+        <div id="validation-message" class="validation-message" role="status"></div>
+      </form>
+    </aside>
+  </main>
+
+  <footer class="statusbar">
+    <span id="cursor-coordinate">X — · Y —</span>
+    <span id="zoom-value">100%</span>
+    <span>Шаг 0,25 м</span>
+    <span id="global-validity">Проверяем геометрию</span>
+  </footer>
+
+  <script type="module" src="./editor.js"></script>
+</body>
+</html>

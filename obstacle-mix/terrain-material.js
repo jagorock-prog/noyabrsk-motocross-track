@@ -2,8 +2,8 @@ import * as THREE from 'three';
 
 export async function loadGroundMaterial() {
   const loader = new THREE.TextureLoader();
-  const [grass, sand, grassNormal, sandNormal, detail] = await Promise.all(
-    ['grass.webp', 'sand.webp', 'grass-normal.webp', 'sand-normal.webp', 'terrain-detail.png?v=full-lap']
+  const [grass, sand, grassNormal, sandNormal, detail, asphalt] = await Promise.all(
+    ['grass.webp', 'sand.webp', 'grass-normal.webp', 'sand-normal.webp', 'terrain-detail.png?v=full-lap', 'asphalt-mask.png']
       .map(file => loader.loadAsync(`textures/${file}`)),
   );
   for (const texture of [grass, sand, grassNormal, sandNormal]) {
@@ -11,7 +11,7 @@ export async function loadGroundMaterial() {
     texture.anisotropy = 8;
   }
   grass.colorSpace = sand.colorSpace = THREE.SRGBColorSpace;
-  detail.flipY = false;
+  detail.flipY = asphalt.flipY = false;
   const version = { value: 1 };
   const ground = new THREE.MeshStandardMaterial({ map: grass, normalMap: grassNormal, roughness: .95 });
   ground.onBeforeCompile = shader => {
@@ -19,6 +19,7 @@ export async function loadGroundMaterial() {
       sandDiffuse: { value: sand },
       sandNormal: { value: sandNormal },
       trailDetail: { value: detail },
+      asphaltMask: { value: asphalt },
       version,
     });
     shader.vertexShader = shader.vertexShader
@@ -34,6 +35,7 @@ export async function loadGroundMaterial() {
         uniform sampler2D sandDiffuse;
         uniform sampler2D sandNormal;
         uniform sampler2D trailDetail;
+        uniform sampler2D asphaltMask;
         uniform float version;
         varying float vSandWeight;
         varying vec2 vTerrainUv;`)
@@ -50,13 +52,16 @@ export async function loadGroundMaterial() {
         float macro = .90 + .08 * sin(metric.x / 16. + sin(metric.y / 9.))
                           + .06 * sin(metric.y / 22. + metric.x / 13.);
         float shade = 1. - .54 * detailSample.b;
-        diffuseColor.rgb *= mix(grassAlbedo, sandAlbedo, blend) * macro * shade
-                          * (1. - .29 * treads * blend);`)
+        float pavement = texture2D(asphaltMask, vTerrainUv).r;
+        vec3 terrainAlbedo = mix(grassAlbedo, sandAlbedo, blend) * (1. - .29 * treads * blend);
+        float grain = texture2D(normalMap, metric / .70).r;
+        vec3 asphaltAlbedo = mix(vec3(.035, .039, .043), vec3(.11, .115, .12), grain);
+        diffuseColor.rgb *= mix(terrainAlbedo, asphaltAlbedo, pavement) * macro * shade;`)
       .replace('#include <normal_fragment_maps>', `
         vec3 grassBump = texture2D(normalMap, metric / 4.5).xyz * 2. - 1.;
         vec3 sandBump = texture2D(sandNormal, metric / 3.2).xyz * 2. - 1.;
         vec3 bump = mix(grassBump, sandBump, blend);
-        bump.xy *= .70 * (1. - smoothstep(25., 115., length(vViewPosition)));
+        bump.xy *= .70 * (1. - .73 * pavement) * (1. - smoothstep(25., 115., length(vViewPosition)));
         normal = normalize(tbn * bump);`);
   };
   return { ground, version };

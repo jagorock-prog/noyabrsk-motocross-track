@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
-import { loadGroundMaterial } from './terrain-material.js?v=full-lap';
+import { loadGroundMaterial } from './terrain-material.js?v=asphalt';
 
 const viewport = document.querySelector('#viewport');
 const picker = document.querySelector('#feature');

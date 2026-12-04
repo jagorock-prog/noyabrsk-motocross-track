@@ -6,6 +6,7 @@ import { loadGroundMaterial } from './terrain-material.js?v=asphalt';
 
 const viewport = document.querySelector('#viewport');
 const picker = document.querySelector('#feature');
+const flightButton = document.querySelector('#flight');
 const detail = document.querySelector('#feature-detail');
 const response = async (path) => {
   const result = await fetch(path);
@@ -13,13 +14,13 @@ const response = async (path) => {
   return result;
 };
 const [data, binary, environment, material] = await Promise.all([
-  response('terrain.json?v=full-lap').then(result => result.json()),
+  response('terrain.json?v=flight').then(result => result.json()),
   response('terrain.bin?v=full-lap').then(result => result.arrayBuffer()),
   new GLTFLoader().loadAsync('scenery.glb'),
   loadGroundMaterial(),
 ]);
 
-const { columns, rows, step, features, sourceOrigin, startRoute, parkPosition, rutView, straightView, finishDirection } = data;
+const { columns, rows, step, features, sourceOrigin, startRoute, parkPosition, rutView, straightView, lapPath, finishDirection } = data;
 const count = columns * rows;
 if (binary.byteLength !== 5 * count) throw new Error('Invalid terrain size');
 // Two little-endian uint16 elevation grids in centimetres, then one uint8 sand mask.
@@ -102,11 +103,116 @@ function showVersion(next) {
   render();
 }
 
+const halfX = (columns - 1) * step / 2;
+const halfZ = (rows - 1) * step / 2;
+const clamp = THREE.MathUtils.clamp;
 function sampleHeight(x, z) {
-  const column = Math.round(x / step + (columns - 1) / 2);
-  const row = Math.round(z / step + (rows - 1) / 2);
-  return heightAt(row * columns + column);
+  const column = clamp((x + halfX) / step, 0, columns - 1);
+  const row = clamp((z + halfZ) / step, 0, rows - 1);
+  const c0 = Math.min(Math.floor(column), columns - 2);
+  const r0 = Math.min(Math.floor(row), rows - 2);
+  const i = r0 * columns + c0;
+  const near = THREE.MathUtils.lerp(heightAt(i), heightAt(i + 1), column - c0);
+  const far = THREE.MathUtils.lerp(heightAt(i + columns), heightAt(i + columns + 1), column - c0);
+  return THREE.MathUtils.lerp(near, far, row - r0);
 }
+
+const path = new THREE.CatmullRomCurve3(lapPath.map(([x, z]) => new THREE.Vector3(x, 0, z)), true);
+path.arcLengthDivisions = lapPath.length * 3;
+const lapLength = path.getLength();
+const keys = new Set();
+const movement = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE']);
+const forward = new THREE.Vector3();
+const sideways = new THREE.Vector3();
+const shift = new THREE.Vector3();
+const eye = new THREE.Vector3();
+const look = new THREE.Vector3();
+let flying = false;
+let flightDistance = 0;
+let moveFrame = 0;
+let lastFrame = 0;
+
+function pauseFlight(reset = false) {
+  flying = false;
+  if (reset) flightDistance = 0;
+  flightButton.textContent = flightDistance ? 'Продолжить пролёт' : 'Пролёт круга';
+}
+
+function requestMovement() {
+  if (moveFrame) return;
+  lastFrame = 0;
+  moveFrame = requestAnimationFrame(moveCamera);
+}
+
+function stopMovement() {
+  keys.clear();
+  if (moveFrame) cancelAnimationFrame(moveFrame);
+  moveFrame = 0;
+  lastFrame = 0;
+  pauseFlight();
+}
+
+function moveCamera(now) {
+  moveFrame = 0;
+  const seconds = lastFrame ? Math.min((now - lastFrame) / 1000, .08) : 1 / 60;
+  lastFrame = now;
+  if (flying) {
+    const current = flightDistance / lapLength;
+    path.getPointAt(current, eye);
+    path.getPointAt((current + 21 / lapLength) % 1, look);
+    eye.y = sampleHeight(eye.x, eye.z) + 6;
+    look.y = sampleHeight(look.x, look.z) + 1.4;
+    camera.position.copy(eye);
+    orbit.target.copy(look);
+    flightDistance = Math.min(lapLength, flightDistance + 24 * seconds);
+    if (flightDistance >= lapLength) pauseFlight(true);
+  } else if (keys.size) {
+    forward.subVectors(orbit.target, camera.position).setY(0).normalize();
+    sideways.set(-forward.z, 0, forward.x);
+    const pace = clamp(camera.position.distanceTo(orbit.target) * .32, 9, 50);
+    shift.copy(forward).multiplyScalar(Number(keys.has('KeyW')) - Number(keys.has('KeyS')));
+    shift.addScaledVector(sideways, Number(keys.has('KeyD')) - Number(keys.has('KeyA')));
+    shift.normalize().multiplyScalar(pace * seconds);
+    const anchor = sky.visible ? camera.position : orbit.target;
+    shift.x = clamp(anchor.x + shift.x, Math.min(-halfX, anchor.x), Math.max(halfX, anchor.x)) - anchor.x;
+    shift.z = clamp(anchor.z + shift.z, Math.min(-halfZ, anchor.z), Math.max(halfZ, anchor.z)) - anchor.z;
+    const ground = sampleHeight(camera.position.x + shift.x, camera.position.z + shift.z);
+    const lift = (Number(keys.has('KeyE')) - Number(keys.has('KeyQ'))) * pace * seconds * .75;
+    const floor = ground + 1.25 - camera.position.y;
+    const follow = sky.visible ? ground - sampleHeight(camera.position.x, camera.position.z) : 0;
+    shift.y = Math.max(floor, follow + lift);
+    camera.position.add(shift);
+    orbit.target.add(shift);
+  } else {
+    return;
+  }
+  orbit.update();
+  if (flying || keys.size) moveFrame = requestAnimationFrame(moveCamera);
+}
+
+flightButton.addEventListener('click', () => {
+  if (flying) {
+    pauseFlight();
+    return;
+  }
+  keys.clear();
+  flying = true;
+  sky.visible = true;
+  flightButton.textContent = 'Пауза пролёта';
+  requestMovement();
+});
+
+viewport.addEventListener('pointerdown', () => viewport.focus({ preventScroll: true }));
+viewport.addEventListener('blur', () => keys.clear());
+window.addEventListener('blur', stopMovement);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopMovement();
+});
+orbit.addEventListener('start', () => pauseFlight());
+window.addEventListener('keyup', event => keys.delete(event.code));
+window.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && flying) pauseFlight();
+});
 
 function frameStart(rider = false) {
   const [x, z] = startRoute[0];
@@ -158,6 +264,7 @@ for (const [index, feature] of features.entries()) {
   picker.add(new Option(feature.title, index));
 }
 picker.addEventListener('change', () => {
+  pauseFlight(true);
   if (picker.value === 'start') {
     detail.textContent = 'От ворот по стартовой прямой, затем направо на основной круг.';
     frameStart();
@@ -199,6 +306,14 @@ document.querySelector('#reset').addEventListener('click', () => {
   picker.dispatchEvent(new Event('change'));
 });
 viewport.addEventListener('keydown', event => {
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (movement.has(event.code)) {
+    event.preventDefault();
+    pauseFlight();
+    keys.add(event.code);
+    requestMovement();
+    return;
+  }
   const offset = camera.position.clone().sub(orbit.target);
   const angles = new THREE.Spherical().setFromVector3(offset);
   switch (event.key) {
@@ -211,6 +326,7 @@ viewport.addEventListener('keydown', event => {
     default: return;
   }
   event.preventDefault();
+  pauseFlight();
   angles.phi = THREE.MathUtils.clamp(angles.phi, .02, orbit.maxPolarAngle);
   angles.radius = THREE.MathUtils.clamp(angles.radius, orbit.minDistance, orbit.maxDistance);
   camera.position.copy(orbit.target).add(offset.setFromSpherical(angles));
@@ -229,8 +345,10 @@ if (view.has('finish')) picker.value = '2';
 picker.dispatchEvent(new Event('change'));
 new ResizeObserver(resize).observe(viewport);
 viewport.addEventListener('webglcontextlost', () => {
+  stopMovement();
+  flightButton.disabled = true;
   document.querySelector('#status').hidden = false;
   document.querySelector('#status').textContent = 'Графика недоступна. Обнови страницу, чтобы восстановить карту.';
 }, true);
-document.querySelectorAll('fieldset, #feature, #reset').forEach(control => { control.disabled = false; });
+document.querySelectorAll('fieldset, #feature, #reset, #flight').forEach(control => { control.disabled = false; });
 document.querySelector('#status').hidden = true;

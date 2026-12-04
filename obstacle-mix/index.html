@@ -25,16 +25,17 @@
         <select id="feature" disabled><option value="">Весь круг</option><option value="start">От ворот — правый поворот</option><option value="rider">От лица райдера</option><option value="ruts">Колеи в повороте</option><option value="straight">Колеи на прямой</option><option value="park">Мотопарк и инфраструктура</option></select>
       </label>
       <button id="reset" type="button" disabled>Сбросить ракурс</button>
+      <button id="flight" type="button" disabled>Пролёт круга</button>
     </div>
     <p id="feature-detail" aria-live="polite">24 участка нового круга</p>
     <div id="viewport" tabindex="0" role="region" aria-label="Интерактивная 3D-карта Ноябрьска" aria-describedby="controls">
       <p id="status" role="status">Загружаем трассу и окружение…</p>
     </div>
-    <p id="controls">Потяни, чтобы вращать. Колесо или щипок приближают. Стрелки вращают, «+» и «−» меняют масштаб при фокусе на карте.</p>
+    <p id="controls">Кликни по карте, чтобы летать. WASD — движение, Q/E — ниже/выше. Перетаскивание и стрелки вращают, колесо или щипок приближают.</p>
     <p class="credits">Рельеф и окружение из сцены Ноябрьска в масштабе 1:1. <a href="../CREDITS.txt">Авторы трассы</a> · <a href="https://forum.mx-bikes.com/index.php?topic=2508.0">Формы препятствий Umpossible</a> · <a href="https://polyhaven.com/">Текстуры Poly Haven</a></p>
   </main>
   <script type="module">
-    import('./viewer.js?v=asphalt').catch(error => {
+    import('./viewer.js?v=flight').catch(error => {
       document.querySelector('#status').textContent = 'Не удалось открыть 3D-карту. Обнови страницу или открой её в браузере с WebGL.';
       console.error(error);
     });

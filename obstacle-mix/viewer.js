@@ -8,6 +8,8 @@ const viewport = document.querySelector('#viewport');
 const picker = document.querySelector('#feature');
 const flightButton = document.querySelector('#flight');
 const detail = document.querySelector('#feature-detail');
+const view = new URLSearchParams(location.search);
+const kickerArch = view.get('arch') === 'kicker';
 const response = async (path) => {
   const result = await fetch(path);
   if (!result.ok) throw new Error(`${path}: HTTP ${result.status}`);
@@ -16,7 +18,7 @@ const response = async (path) => {
 const [data, binary, environment, material] = await Promise.all([
   response('terrain.json?v=flight').then(result => result.json()),
   response('terrain.bin?v=full-lap').then(result => result.arrayBuffer()),
-  new GLTFLoader().loadAsync('scenery.glb'),
+  new GLTFLoader().loadAsync(kickerArch ? 'scenery-kicker.glb' : 'scenery.glb'),
   loadGroundMaterial(),
 ]);
 
@@ -244,6 +246,18 @@ function frame(feature) {
   const size = feature
     ? Math.max(26, feature.end - feature.start + 14) * Math.max(1, 1.12 / camera.aspect)
     : Math.max(columns, rows) * step * Math.max(1.1, 1.26 / camera.aspect);
+  if (kickerArch && feature === features[0]) {
+    const closest = lapPath.reduce((best, point, index) =>
+      Math.hypot(point[0] - x, point[1] - z) < Math.hypot(lapPath[best][0] - x, lapPath[best][1] - z)
+        ? index : best, 0);
+    const [eyeX, eyeZ] = lapPath[Math.max(0, closest - 17)];
+    sky.visible = true;
+    orbit.target.y += 2.4;
+    camera.position.set(eyeX, sampleHeight(eyeX, eyeZ) + 3.2, eyeZ);
+    orbit.update();
+    render();
+    return;
+  }
   const offset = feature?.finish_m
     ? new THREE.Vector3(-finishDirection[0] * size, .37 * size, -finishDirection[1] * size)
     : new THREE.Vector3(size * .59, size * (feature ? .37 : .85), size * .72);
@@ -294,9 +308,13 @@ picker.addEventListener('change', () => {
     return;
   }
   const feature = picker.value === '' ? null : features[Number(picker.value)];
-  detail.textContent = feature
-    ? `${feature.start}–${feature.end} м от начала круга · ${feature.gain_m.toLocaleString('ru-RU')} м над сглаженным полотном в новой версии`
-    : `${features.length} участка нового круга`;
+  if (kickerArch && feature === features[0]) {
+    detail.textContent = 'Примерка финишной арки над кромкой вылета кикера.';
+  } else {
+    detail.textContent = feature
+      ? `${feature.start}–${feature.end} м от начала круга · ${feature.gain_m.toLocaleString('ru-RU')} м над сглаженным полотном в новой версии`
+      : `${features.length} участка нового круга`;
+  }
   frame(feature);
 });
 
@@ -335,13 +353,13 @@ viewport.addEventListener('keydown', event => {
 
 showVersion(Number(document.querySelector('[name="version"]:checked').value));
 resize();
-const view = new URLSearchParams(location.search);
 if (view.has('start')) picker.value = 'start';
 if (view.has('park')) picker.value = 'park';
 if (view.has('rider')) picker.value = 'rider';
 if (view.has('ruts')) picker.value = 'ruts';
 if (view.has('straight')) picker.value = 'straight';
 if (view.has('finish')) picker.value = '2';
+if (kickerArch) picker.value = '0';
 picker.dispatchEvent(new Event('change'));
 new ResizeObserver(resize).observe(viewport);
 viewport.addEventListener('webglcontextlost', () => {

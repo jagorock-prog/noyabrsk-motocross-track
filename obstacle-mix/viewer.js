@@ -13,13 +13,13 @@ const response = async (path) => {
   return result;
 };
 const [data, binary, environment, material] = await Promise.all([
-  response('terrain.json?v=sand-ruts').then(result => result.json()),
+  response('terrain.json?v=finish-view').then(result => result.json()),
   response('terrain.bin?v=sand-ruts').then(result => result.arrayBuffer()),
   new GLTFLoader().loadAsync('scenery.glb'),
   loadGroundMaterial(),
 ]);
 
-const { columns, rows, step, features, sourceOrigin, startRoute, parkPosition, rutView } = data;
+const { columns, rows, step, features, sourceOrigin, startRoute, parkPosition, rutView, finishDirection } = data;
 const count = columns * rows;
 if (binary.byteLength !== 5 * count) throw new Error('Invalid terrain size');
 // Two little-endian uint16 elevation grids in centimetres, then one uint8 sand mask.
@@ -138,7 +138,10 @@ function frame(feature) {
   const size = feature
     ? Math.max(26, feature.end - feature.start + 14) * Math.max(1, 1.12 / camera.aspect)
     : Math.max(columns, rows) * step * Math.max(1.1, 1.26 / camera.aspect);
-  camera.position.copy(orbit.target).add(new THREE.Vector3(size * .59, size * (feature ? .37 : .85), size * .72));
+  const offset = feature?.finish_m
+    ? new THREE.Vector3(-finishDirection[0] * size, .37 * size, -finishDirection[1] * size)
+    : new THREE.Vector3(size * .59, size * (feature ? .37 : .85), size * .72);
+  camera.position.copy(orbit.target).add(offset);
   orbit.update();
   render();
 }

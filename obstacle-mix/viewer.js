@@ -10,16 +10,18 @@ const flightButton = document.querySelector('#flight');
 const detail = document.querySelector('#feature-detail');
 const view = new URLSearchParams(location.search);
 const kickerArch = view.get('arch') === 'kicker';
+const tabletop = view.get('jump') === 'table';
 const response = async (path) => {
   const result = await fetch(path);
   if (!result.ok) throw new Error(`${path}: HTTP ${result.status}`);
   return result;
 };
-const [data, binary, environment, material] = await Promise.all([
+const [data, binary, environment, material, tablePatch] = await Promise.all([
   response('terrain.json?v=flight').then(result => result.json()),
   response('terrain.bin?v=full-lap').then(result => result.arrayBuffer()),
   new GLTFLoader().loadAsync(kickerArch ? 'scenery-kicker.glb' : 'scenery.glb'),
   loadGroundMaterial(),
+  tabletop ? response('table-preview.bin').then(result => result.arrayBuffer()) : null,
 ]);
 
 const { columns, rows, step, features, sourceOrigin, startRoute, parkPosition, rutView, straightView, lapPath, finishDirection } = data;
@@ -27,6 +29,17 @@ const count = columns * rows;
 if (binary.byteLength !== 5 * count) throw new Error('Invalid terrain size');
 // Two little-endian uint16 elevation grids in centimetres, then one uint8 sand mask.
 const heights = new DataView(binary);
+if (tablePatch) {
+  const patch = new DataView(tablePatch);
+  if (patch.byteLength % 6) throw new Error('Invalid tabletop patch');
+  for (let offset = 0; offset < patch.byteLength; offset += 6) {
+    const index = patch.getUint32(offset, true);
+    if (index >= count) throw new Error('Invalid tabletop vertex');
+    heights.setUint16(2 * (count + index), patch.getUint16(offset + 4, true), true);
+  }
+  features[5].title = '06 · Стол (примерка)';
+  features[5].gain_m = 1.65;
+}
 const sand = new Uint8Array(binary, 4 * count);
 const positions = new Float32Array(3 * count);
 const sandWeights = new Float32Array(count);
@@ -360,6 +373,7 @@ if (view.has('ruts')) picker.value = 'ruts';
 if (view.has('straight')) picker.value = 'straight';
 if (view.has('finish')) picker.value = '2';
 if (kickerArch) picker.value = '0';
+if (tabletop || view.get('jump') === 'triple') picker.value = '5';
 picker.dispatchEvent(new Event('change'));
 new ResizeObserver(resize).observe(viewport);
 viewport.addEventListener('webglcontextlost', () => {

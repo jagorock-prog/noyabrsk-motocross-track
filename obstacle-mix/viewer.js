@@ -12,6 +12,7 @@ const view = new URLSearchParams(location.search);
 const tabletop = view.get('jump') === 'table';
 const corner = view.get('corner');
 const originalCorner = corner === 'original';
+const lommelCorner = corner === 'lommel';
 const response = async (path) => {
   const result = await fetch(path);
   if (!result.ok) throw new Error(`${path}: HTTP ${result.status}`);
@@ -23,7 +24,7 @@ const [data, binary, environment, material, tablePatch, cornerPatch] = await Pro
   new GLTFLoader().loadAsync('scenery-kicker.glb?v=kicker-finish'),
   loadGroundMaterial(),
   tabletop ? response('table-preview.bin').then(result => result.arrayBuffer()) : null,
-  originalCorner ? null : response('corner05.bin').then(result => result.arrayBuffer()),
+  originalCorner ? null : response(lommelCorner ? 'corner05-lommel.bin' : 'corner05.bin').then(result => result.arrayBuffer()),
 ]);
 
 const { columns, rows, step, features, sourceOrigin, startRoute, parkPosition, rutView, straightView, lapPath } = data;
@@ -45,7 +46,7 @@ if (tabletop) {
   features[5].title = '06 · Стол (примерка)';
   features[5].gain_m = 1.65;
 }
-if (cornerPatch) features[4].title = '05 · Поворотная связка';
+if (cornerPatch) features[4].title = lommelCorner ? '05 · Поворот по профилям Ломмеля' : '05 · Поворотная связка';
 const sand = new Uint8Array(binary, 4 * count);
 const positions = new Float32Array(3 * count);
 const sandWeights = new Float32Array(count);
@@ -77,7 +78,10 @@ scene.add(environment.scene);
 const markerMesh = cornerPatch && environment.scene.children.find(object =>
   object.isInstancedMesh && object.name.startsWith('Asset_0004'));
 // These instance indices refer to the versioned kicker scenery above.
-const cornerMarkers = [[66, .537], [67, .648], [68, .552], [71, .462]].map(([index, rise]) => {
+const markerOffsets = lommelCorner
+  ? [[66, .537], [67, .648], [68, .373], [69, .318], [71, .668]]
+  : [[66, .537], [67, .648], [68, .552], [71, .462]];
+const cornerMarkers = markerOffsets.map(([index, rise]) => {
   const base = new THREE.Matrix4();
   markerMesh?.getMatrixAt(index, base);
   const raised = base.clone();
@@ -356,7 +360,9 @@ picker.addEventListener('change', () => {
   if (feature === features[0]) {
     detail.textContent = 'Финишная арка над кромкой первого кикера · 62,94 м по кругу.';
   } else if (feature === features[4] && !originalCorner) {
-    detail.textContent = '322–362 м · короткий вылет, приземление и выкат в правую дугу.';
+    detail.textContent = lommelCorner
+      ? 'Ломмель · внешний берм и три колеи в дуге участка 05.'
+      : '322–362 м · короткий вылет, приземление и выкат в правую дугу.';
   } else {
     detail.textContent = feature
       ? `${feature.start}–${feature.end} м от начала круга · ${feature.gain_m.toLocaleString('ru-RU')} м над сглаженным полотном в новой версии`
@@ -407,7 +413,7 @@ if (view.has('ruts')) picker.value = 'ruts';
 if (view.has('straight')) picker.value = 'straight';
 if (view.has('finish') || view.get('arch') === 'kicker') picker.value = '0';
 if (tabletop || view.get('jump') === 'triple') picker.value = '5';
-if (corner === '05' || originalCorner) picker.value = '4';
+if (corner === '05' || originalCorner || lommelCorner) picker.value = '4';
 picker.dispatchEvent(new Event('change'));
 new ResizeObserver(resize).observe(viewport);
 viewport.addEventListener('webglcontextlost', () => {

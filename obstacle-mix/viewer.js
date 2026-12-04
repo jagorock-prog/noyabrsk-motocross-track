@@ -10,17 +10,20 @@ const flightButton = document.querySelector('#flight');
 const detail = document.querySelector('#feature-detail');
 const view = new URLSearchParams(location.search);
 const tabletop = view.get('jump') === 'table';
+const corner = view.get('corner');
+const originalCorner = corner === 'original';
 const response = async (path) => {
   const result = await fetch(path);
   if (!result.ok) throw new Error(`${path}: HTTP ${result.status}`);
   return result;
 };
-const [data, binary, environment, material, tablePatch] = await Promise.all([
+const [data, binary, environment, material, tablePatch, cornerPatch] = await Promise.all([
   response('terrain.json?v=kicker-finish').then(result => result.json()),
   response('terrain.bin?v=full-lap').then(result => result.arrayBuffer()),
   new GLTFLoader().loadAsync('scenery-kicker.glb?v=kicker-finish'),
   loadGroundMaterial(),
   tabletop ? response('table-preview.bin').then(result => result.arrayBuffer()) : null,
+  originalCorner ? null : response('corner05.bin').then(result => result.arrayBuffer()),
 ]);
 
 const { columns, rows, step, features, sourceOrigin, startRoute, parkPosition, rutView, straightView, lapPath } = data;
@@ -28,17 +31,21 @@ const count = columns * rows;
 if (binary.byteLength !== 5 * count) throw new Error('Invalid terrain size');
 // Two little-endian uint16 elevation grids in centimetres, then one uint8 sand mask.
 const heights = new DataView(binary);
-if (tablePatch) {
-  const patch = new DataView(tablePatch);
-  if (patch.byteLength % 6) throw new Error('Invalid tabletop patch');
+for (const buffer of [tablePatch, cornerPatch]) {
+  if (!buffer) continue;
+  const patch = new DataView(buffer);
+  if (patch.byteLength % 6) throw new Error('Invalid terrain patch');
   for (let offset = 0; offset < patch.byteLength; offset += 6) {
     const index = patch.getUint32(offset, true);
-    if (index >= count) throw new Error('Invalid tabletop vertex');
+    if (index >= count) throw new Error('Invalid terrain patch vertex');
     heights.setUint16(2 * (count + index), patch.getUint16(offset + 4, true), true);
   }
+}
+if (tabletop) {
   features[5].title = '06 · Стол (примерка)';
   features[5].gain_m = 1.65;
 }
+if (cornerPatch) features[4].title = '05 · Поворотная связка';
 const sand = new Uint8Array(binary, 4 * count);
 const positions = new Float32Array(3 * count);
 const sandWeights = new Float32Array(count);
@@ -67,6 +74,16 @@ for (let row = 0, index = 0, face = 0; row < rows; row++) {
 const scene = new THREE.Scene();
 environment.scene.position.fromArray(sourceOrigin).negate();
 scene.add(environment.scene);
+const markerMesh = cornerPatch && environment.scene.children.find(object =>
+  object.isInstancedMesh && object.name.startsWith('Asset_0004'));
+// These instance indices refer to the versioned kicker scenery above.
+const cornerMarkers = [[66, .537], [67, .648], [68, .552], [71, .462]].map(([index, rise]) => {
+  const base = new THREE.Matrix4();
+  markerMesh?.getMatrixAt(index, base);
+  const raised = base.clone();
+  raised.elements[13] += rise;
+  return {index, base, raised};
+});
 environment.scene.traverse(object => {
   if (object.material?.name.startsWith('Foliage · ')) object.material.alphaToCoverage = true;
 });
@@ -111,6 +128,12 @@ const heightAt = (index) => heights.getUint16(2 * (version * count + index), tru
 function showVersion(next) {
   version = next;
   material.version.value = next;
+  if (markerMesh) {
+    for (const {index, base, raised} of cornerMarkers) {
+      markerMesh.setMatrixAt(index, next ? raised : base);
+    }
+    markerMesh.instanceMatrix.needsUpdate = true;
+  }
   for (let index = 0; index < count; index++) positions[3 * index + 1] = heightAt(index);
   geometry.attributes.position.needsUpdate = true;
   geometry.computeVertexNormals();
@@ -270,6 +293,18 @@ function frame(feature) {
     render();
     return;
   }
+  if (feature === features[4]) {
+    const entry = 329.4 / lapLength;
+    const takeoff = path.getPointAt(entry);
+    const heading = path.getTangentAt(entry);
+    const side = new THREE.Vector3(heading.z, 0, -heading.x);
+    camera.position.copy(takeoff).addScaledVector(heading, -14).addScaledVector(side, 11);
+    orbit.target.y = 5.1;
+    camera.position.y = orbit.target.y + 16;
+    orbit.update();
+    render();
+    return;
+  }
   const offset = new THREE.Vector3(size * .59, size * (feature ? .37 : .85), size * .72);
   camera.position.copy(orbit.target).add(offset);
   orbit.update();
@@ -320,6 +355,8 @@ picker.addEventListener('change', () => {
   const feature = picker.value === '' ? null : features[Number(picker.value)];
   if (feature === features[0]) {
     detail.textContent = 'Финишная арка над кромкой первого кикера · 62,94 м по кругу.';
+  } else if (feature === features[4] && !originalCorner) {
+    detail.textContent = '322–362 м · короткий вылет, приземление и выкат в правую дугу.';
   } else {
     detail.textContent = feature
       ? `${feature.start}–${feature.end} м от начала круга · ${feature.gain_m.toLocaleString('ru-RU')} м над сглаженным полотном в новой версии`
@@ -370,6 +407,7 @@ if (view.has('ruts')) picker.value = 'ruts';
 if (view.has('straight')) picker.value = 'straight';
 if (view.has('finish') || view.get('arch') === 'kicker') picker.value = '0';
 if (tabletop || view.get('jump') === 'triple') picker.value = '5';
+if (corner === '05' || originalCorner) picker.value = '4';
 picker.dispatchEvent(new Event('change'));
 new ResizeObserver(resize).observe(viewport);
 viewport.addEventListener('webglcontextlost', () => {

@@ -42,3 +42,40 @@ button:not(:disabled):hover { background: #dce8df; }
   select { width: 100%; }
   #viewport { height: clamp(350px, 58dvh, 580px); }
 }
+
+.map-markers { position: absolute; inset: 0; pointer-events: none; }
+.map-marker {
+  position: absolute; top: 0; left: 0; pointer-events: auto;
+  min-height: 34px; min-width: 34px; padding: 0 5px;
+  border: 2px solid #fbfcfa; border-radius: 100px;
+  color: #fff; background: #275541; box-shadow: 0 1px 5px #14271eaa;
+  font-size: .79rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.map-marker:not(:disabled):hover, .map-marker[aria-current] {
+  color: #173a2a; background: #fbfcfa; border-color: #275541;
+  z-index: 1;
+}
+#route-guide { margin-top: 20px; padding-top: 16px; border-top: 1px solid #aebfb2; }
+.guide-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; }
+.guide-header h2 { margin: 0; font-size: 1.36rem; line-height: 1.25; }
+.guide-switches { display: flex; gap: 6px; }
+.guide-switches button { min-height: 44px; }
+.guide-switches button[aria-pressed="true"] { color: white; background: #275541; }
+.guide-note { margin: 8px 0; color: #3d5a4d; font-size: .9rem; }
+.guide-list {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 6px 12px; margin: 14px 0; padding: 0; list-style: none;
+}
+.guide-list button {
+  display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-content: start;
+  width: 100%; height: 100%; min-height: 44px; padding: 7px 8px; text-align: left;
+}
+.guide-number {
+  grid-row: span 2; align-self: start; min-width: 29px; text-align: center;
+  font-size: .82rem; font-weight: 700; background: #dce8df; border-radius: 4px; padding: 2px 4px;
+}
+.guide-description { color: #3d5a4d; font-size: .83rem; }
+.guide-list button[aria-current] { border-color: #275541; background: #dce8df; }
+@media (max-width: 560px) {
+  .guide-list { grid-template-columns: 1fr; }
+}

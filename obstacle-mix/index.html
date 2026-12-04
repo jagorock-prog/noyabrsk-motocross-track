@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eff3ee">
-  <title>Ноябрьск · Obstacle Mix в 3D</title>
+  <title>Ноябрьск · 3D-карта трассы</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="viewer.css">
+  <link rel="stylesheet" href="viewer.css?v=route-guide">
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.182.0/examples/jsm/"}}
   </script>
@@ -14,7 +14,7 @@
 <body>
   <main>
     <a class="back" href="../">К материалам трассы</a>
-    <h1>Ноябрьск <span>Obstacle Mix</span></h1>
+    <h1>Ноябрьск <span>3D-карта трассы</span></h1>
     <div class="toolbar">
       <fieldset disabled>
         <legend>Рельеф</legend>
@@ -27,15 +27,27 @@
       <button id="reset" type="button" disabled>Сбросить ракурс</button>
       <button id="flight" type="button" disabled>Пролёт круга</button>
     </div>
-    <p id="feature-detail" aria-live="polite">24 участка нового круга</p>
+    <p id="feature-detail" aria-live="polite">Smooth Right Start</p>
     <div id="viewport" tabindex="0" role="region" aria-label="Интерактивная 3D-карта Ноябрьска" aria-describedby="controls">
       <p id="status" role="status">Загружаем трассу и окружение…</p>
     </div>
     <p id="controls">Кликни по карте, чтобы летать. WASD — движение, Q/E — ниже/выше. Перетаскивание и стрелки вращают, колесо или щипок приближают.</p>
+    <section id="route-guide" aria-labelledby="guide-title" hidden>
+      <header class="guide-header">
+        <h2 id="guide-title">Путеводитель по трассе</h2>
+        <div class="guide-switches" role="group" aria-label="Что показать на карте">
+          <button type="button" data-guide="route" aria-pressed="true">Трасса</button>
+          <button type="button" data-guide="park" aria-pressed="false">Инфраструктура</button>
+        </div>
+      </header>
+      <p class="guide-note">Нажми на номер на карте или выбери место в списке. Точки Smooth Right Start идут по ходу движения.</p>
+      <p class="guide-note">Размещение любых объектов, включая инфраструктуру и трамплины, можно будет изменить.</p>
+      <ol id="guide-list" class="guide-list"></ol>
+    </section>
     <p class="credits">Рельеф и окружение из сцены Ноябрьска в масштабе 1:1. <a href="../CREDITS.txt">Авторы трассы</a> · <a href="https://forum.mx-bikes.com/index.php?topic=2508.0">Формы препятствий Umpossible</a> · <a href="https://polyhaven.com/">Текстуры Poly Haven</a></p>
   </main>
   <script type="module">
-    import('./viewer.js?v=lommel05').catch(error => {
+    import('./viewer.js?v=route-guide').catch(error => {
       document.querySelector('#status').textContent = 'Не удалось открыть 3D-карту. Обнови страницу или открой её в браузере с WebGL.';
       console.error(error);
     });

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
+import { createRouteGuide } from './route-guide.js?v=1';
 import { loadGroundMaterial } from './terrain-material.js?v=asphalt';
 
 const viewport = document.querySelector('#viewport');
@@ -13,25 +14,33 @@ const tabletop = view.get('jump') === 'table';
 const corner = view.get('corner');
 const originalCorner = corner === 'original';
 const lommelCorner = corner === 'lommel';
+const smoothRight = !corner && !view.has('jump');
 const response = async (path) => {
   const result = await fetch(path);
   if (!result.ok) throw new Error(`${path}: HTTP ${result.status}`);
   return result;
 };
-const [data, binary, environment, material, tablePatch, cornerPatch] = await Promise.all([
+const [data, binary, environment, material, tablePatch, cornerPatch, nativeHeight, guideData] = await Promise.all([
   response('terrain.json?v=kicker-finish').then(result => result.json()),
   response('terrain.bin?v=full-lap').then(result => result.arrayBuffer()),
   new GLTFLoader().loadAsync('scenery-kicker.glb?v=kicker-finish'),
   loadGroundMaterial(),
   tabletop ? response('table-preview.bin').then(result => result.arrayBuffer()) : null,
-  originalCorner ? null : response(lommelCorner ? 'corner05-lommel.bin' : 'corner05.bin').then(result => result.arrayBuffer()),
+  originalCorner || smoothRight ? null : response(lommelCorner ? 'corner05-lommel.bin' : 'corner05.bin').then(result => result.arrayBuffer()),
+  smoothRight ? response('smooth-right-heights.bin?v=1').then(result => result.arrayBuffer()) : null,
+  response('route-guide.json?v=1').then(result => result.json()),
 ]);
 
-const { columns, rows, step, features, sourceOrigin, startRoute, parkPosition, rutView, straightView, lapPath } = data;
+const { columns, rows, step, features, sourceOrigin, parkPosition, rutView, straightView, lapPath } = data;
+const { startRoute } = guideData;
 const count = columns * rows;
 if (binary.byteLength !== 5 * count) throw new Error('Invalid terrain size');
 // Two little-endian uint16 elevation grids in centimetres, then one uint8 sand mask.
 const heights = new DataView(binary);
+if (nativeHeight) {
+  if (nativeHeight.byteLength !== 2 * count) throw new Error('Invalid MX Bikes height grid');
+  new Uint8Array(binary, 2 * count, 2 * count).set(new Uint8Array(nativeHeight));
+}
 for (const buffer of [tablePatch, cornerPatch]) {
   if (!buffer) continue;
   const patch = new DataView(buffer);
@@ -42,11 +51,12 @@ for (const buffer of [tablePatch, cornerPatch]) {
     heights.setUint16(2 * (count + index), patch.getUint16(offset + 4, true), true);
   }
 }
+if (smoothRight) features[0].title = '01 · Финишный стол';
 if (tabletop) {
   features[5].title = '06 · Стол (примерка)';
   features[5].gain_m = 1.65;
 }
-if (cornerPatch) features[4].title = lommelCorner ? '05 · Поворот по профилям Ломмеля' : '05 · Поворотная связка';
+if (cornerPatch || smoothRight) features[4].title = (lommelCorner || smoothRight) ? '05 · Поворот по профилям Ломмеля' : '05 · Поворотная связка';
 const sand = new Uint8Array(binary, 4 * count);
 const positions = new Float32Array(3 * count);
 const sandWeights = new Float32Array(count);
@@ -75,10 +85,10 @@ for (let row = 0, index = 0, face = 0; row < rows; row++) {
 const scene = new THREE.Scene();
 environment.scene.position.fromArray(sourceOrigin).negate();
 scene.add(environment.scene);
-const markerMesh = cornerPatch && environment.scene.children.find(object =>
+const markerMesh = (cornerPatch || smoothRight) && environment.scene.children.find(object =>
   object.isInstancedMesh && object.name.startsWith('Asset_0004'));
 // These instance indices refer to the versioned kicker scenery above.
-const markerOffsets = lommelCorner
+const markerOffsets = lommelCorner || smoothRight
   ? [[66, .537], [67, .648], [68, .373], [69, .318], [71, .668]]
   : [[66, .537], [67, .648], [68, .552], [71, .462]];
 const cornerMarkers = markerOffsets.map(([index, rise]) => {
@@ -124,7 +134,11 @@ const orbit = new OrbitControls(camera, renderer.domElement);
 orbit.minDistance = 5;
 orbit.maxDistance = 1600;
 orbit.maxPolarAngle = Math.PI / 2 - .025;
-const render = () => renderer.render(scene, camera);
+let guide;
+const render = () => {
+  renderer.render(scene, camera);
+  guide?.update();
+};
 orbit.addEventListener('change', render);
 
 let version;
@@ -174,7 +188,13 @@ let moveFrame = 0;
 let lastFrame = 0;
 
 function pauseFlight(reset = false) {
+  const wasFlying = flying;
   flying = false;
+  if (wasFlying) {
+    guide.setVisible(['', 'park', 'start'].includes(picker.value));
+    if (picker.value === 'start') showStartLine();
+    render();
+  }
   if (reset) flightDistance = 0;
   flightButton.textContent = flightDistance ? 'Продолжить пролёт' : 'Пролёт круга';
 }
@@ -237,6 +257,8 @@ flightButton.addEventListener('click', () => {
     return;
   }
   keys.clear();
+  startLine.visible = false;
+  guide.setVisible(false);
   flying = true;
   sky.visible = true;
   flightButton.textContent = 'Пауза пролёта';
@@ -259,8 +281,8 @@ function frameStart(rider = false) {
   const [x, z] = startRoute[0];
   const [nextX, nextZ] = startRoute[1];
   const forward = new THREE.Vector3(nextX - x, 0, nextZ - z).normalize();
-  const aheadX = x + forward.x * 64;
-  const aheadZ = z + forward.z * 64;
+  const aheadX = x + forward.x * 67;
+  const aheadZ = z + forward.z * 67;
   sky.visible = rider;
   if (rider) {
     const eyeX = x + forward.x * 60;
@@ -270,8 +292,9 @@ function frameStart(rider = false) {
     orbit.target.copy(camera.position).addScaledVector(forward, 26);
     orbit.target.y -= .75;
   } else {
-    const position = new THREE.Vector3(x, sampleHeight(x, z) + 44, z);
-    camera.position.copy(position).addScaledVector(forward, -67);
+    const distance = Math.max(1, .9 / camera.aspect);
+    const position = new THREE.Vector3(x, sampleHeight(x, z) + 104 * distance, z);
+    camera.position.copy(position).addScaledVector(forward, -64 * distance);
     orbit.target.set(aheadX, sampleHeight(aheadX, aheadZ), aheadZ);
   }
   orbit.update();
@@ -315,6 +338,40 @@ function frame(feature) {
   render();
 }
 
+// The line follows the actual start branch in the model's Y-up frame.
+const lineMaterial = new THREE.LineBasicMaterial({ color: '#f5f9cb', depthTest: false });
+const startLine = new THREE.Group();
+let lineVersion;
+scene.add(startLine);
+startLine.visible = false;
+function showStartLine() {
+  if (lineVersion !== version) {
+    for (const child of [...startLine.children]) {
+      child.geometry.dispose();
+      startLine.remove(child);
+    }
+    const [gate, curve] = startRoute;
+    const points = [
+      ...Array.from({ length: 42 }, (_, i) => gate.map((v, axis) => THREE.MathUtils.lerp(v, curve[axis], i / 42))),
+      ...startRoute.slice(1),
+    ].map(([x, z]) => new THREE.Vector3(x, sampleHeight(x, z) + .3, z));
+    const segments = [new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), lineMaterial)];
+    for (const i of [25, 55, points.length - 4]) {
+      const tip = points[i];
+      const backwards = points[i - 1].clone().sub(tip).setY(0).setLength(3.2);
+      const side = new THREE.Vector3(-backwards.z, 0, backwards.x).setLength(1.35);
+      const wings = [tip.clone().add(backwards).add(side), tip, tip.clone().add(backwards).sub(side)];
+      segments.push(new THREE.Line(new THREE.BufferGeometry().setFromPoints(wings), lineMaterial));
+    }
+    for (const segment of segments) {
+      segment.renderOrder = 2;
+      startLine.add(segment);
+    }
+    lineVersion = version;
+  }
+  startLine.visible = true;
+}
+
 function resize() {
   const { clientWidth, clientHeight } = viewport;
   camera.aspect = clientWidth / clientHeight;
@@ -323,13 +380,38 @@ function resize() {
   render();
 }
 
+guide = createRouteGuide({ route: guideData.route, park: guideData.park }, {
+  camera, viewport, height: sampleHeight,
+  onSelect(item, mode) {
+    pauseFlight(true);
+    picker.value = mode === 'park' ? 'park' : item.kind === 'start' ? 'start' : '';
+    detail.textContent = item.title + ' · ' + item.description;
+    startLine.visible = false;
+    if (item.kind === 'start') {
+      showStartLine();
+      frameStart();
+    } else {
+      frame({ position: item.position, start: 0, end: mode === 'park' ? 45 : 70 });
+    }
+  },
+  onOverview(mode) {
+    picker.value = mode === 'park' ? 'park' : '';
+    picker.dispatchEvent(new Event('change'));
+  },
+});
+
 for (const [index, feature] of features.entries()) {
+  if (smoothRight && (['waves', 'brakes'].includes(feature.kind) || index === 1)) continue;
   picker.add(new Option(feature.title, index));
 }
 picker.addEventListener('change', () => {
   pauseFlight(true);
+  guide.show(picker.value === 'park' ? 'park' : 'route');
+  guide.setVisible(['', 'park', 'start'].includes(picker.value));
+  startLine.visible = false;
   if (picker.value === 'start') {
     detail.textContent = 'От ворот по стартовой прямой, затем направо на основной круг.';
+    showStartLine();
     frameStart();
     return;
   }
@@ -342,7 +424,7 @@ picker.addEventListener('change', () => {
     const straight = picker.value === 'straight';
     const [[x, z], [aheadX, aheadZ]] = straight ? straightView : rutView;
     detail.textContent = straight
-      ? 'Разная глубина колей и песчаные гребни на прямой перед волнами.'
+      ? (smoothRight ? 'Песчаная прямая с колеями и мелкими неровностями.' : 'Разная глубина колей и песчаные гребни на прямой перед волнами.')
       : 'Колея прорезана в полотне. Переключи «До / После» с этого ракурса.';
     sky.visible = true;
     camera.position.set(x, sampleHeight(x, z) + 2.8, z);
@@ -360,18 +442,24 @@ picker.addEventListener('change', () => {
   if (feature === features[0]) {
     detail.textContent = 'Финишная арка над кромкой первого кикера · 62,94 м по кругу.';
   } else if (feature === features[4] && !originalCorner) {
-    detail.textContent = lommelCorner
+    detail.textContent = (lommelCorner || smoothRight)
       ? 'Ломмель · внешний берм и три колеи в дуге участка 05.'
       : '322–362 м · короткий вылет, приземление и выкат в правую дугу.';
   } else {
     detail.textContent = feature
       ? `${feature.start}–${feature.end} м от начала круга · ${feature.gain_m.toLocaleString('ru-RU')} м над сглаженным полотном в новой версии`
-      : `${features.length} участка нового круга`;
+      : 'Smooth Right Start · полный круг и стартовая ветка.';
   }
   frame(feature);
 });
 
-document.querySelector('fieldset').addEventListener('change', event => showVersion(Number(event.target.value)));
+document.querySelector('fieldset').addEventListener('change', event => {
+  showVersion(Number(event.target.value));
+  if (startLine.visible) {
+    showStartLine();
+    render();
+  }
+});
 document.querySelector('#reset').addEventListener('click', () => {
   picker.value = '';
   picker.dispatchEvent(new Event('change'));

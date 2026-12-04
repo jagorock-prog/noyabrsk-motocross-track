@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const viewport = document.querySelector('#viewport');
 const picker = document.querySelector('#feature');
@@ -9,12 +10,13 @@ const response = async (path) => {
   if (!result.ok) throw new Error(`${path}: HTTP ${result.status}`);
   return result;
 };
-const [data, binary] = await Promise.all([
-  response('terrain.json').then(result => result.json()),
+const [data, binary, environment] = await Promise.all([
+  response('terrain.json?v=right-start').then(result => result.json()),
   response('terrain.bin').then(result => result.arrayBuffer()),
+  new GLTFLoader().loadAsync('scenery.glb'),
 ]);
 
-const { columns, rows, step, features } = data;
+const { columns, rows, step, features, sourceOrigin, startRoute, parkPosition } = data;
 const count = columns * rows;
 if (binary.byteLength !== 5 * count) throw new Error('Invalid terrain size');
 // Two little-endian uint16 elevation grids in centimetres, then one uint8 sand mask.
@@ -29,8 +31,8 @@ const field = new THREE.Color('#829065');
 for (let row = 0, index = 0, face = 0; row < rows; row++) {
   for (let column = 0; column < columns; column++, index++) {
     positions[3 * index] = (column - (columns - 1) / 2) * step;
-    // Map source XY to world X/−Z so orientation and turn direction are preserved.
-    positions[3 * index + 2] = ((rows - 1) / 2 - row) * step;
+    // Plan Y increases southward, matching glTF +Z from the Blender scene.
+    positions[3 * index + 2] = (row - (rows - 1) / 2) * step;
     const paint = sand[index] / 255;
     colors[3 * index] = THREE.MathUtils.lerp(field.r, dune.r, paint);
     colors[3 * index + 1] = THREE.MathUtils.lerp(field.g, dune.g, paint);
@@ -38,15 +40,20 @@ for (let row = 0, index = 0, face = 0; row < rows; row++) {
     if (row === rows - 1 || column === columns - 1) continue;
     const next = index + columns;
     triangles[face++] = index;
-    triangles[face++] = index + 1;
     triangles[face++] = next;
     triangles[face++] = index + 1;
+    triangles[face++] = index + 1;
+    triangles[face++] = next;
     triangles[face++] = next + 1;
-    triangles[face++] = next;
   }
 }
 
 const scene = new THREE.Scene();
+environment.scene.position.fromArray(sourceOrigin).negate();
+scene.add(environment.scene);
+environment.scene.traverse(object => {
+  if (object.material?.name.startsWith('Foliage · ')) object.material.alphaToCoverage = true;
+});
 scene.background = new THREE.Color('#e2e8de');
 const geometry = new THREE.BufferGeometry();
 geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage));
@@ -80,12 +87,28 @@ function showVersion(next) {
   render();
 }
 
-function frame(feature) {
-  const [x, sourceY] = feature?.position ?? [0, 0];
+function sampleHeight(x, z) {
   const column = Math.round(x / step + (columns - 1) / 2);
-  const row = Math.round(sourceY / step + (rows - 1) / 2);
-  const y = heightAt(row * columns + column);
-  orbit.target.set(x, y, -sourceY);
+  const row = Math.round(z / step + (rows - 1) / 2);
+  return heightAt(row * columns + column);
+}
+
+function frameStart() {
+  const [x, z] = startRoute[0];
+  const [nextX, nextZ] = startRoute[1];
+  const forward = new THREE.Vector3(nextX - x, 0, nextZ - z).normalize();
+  const aheadX = x + forward.x * 64;
+  const aheadZ = z + forward.z * 64;
+  const position = new THREE.Vector3(x, sampleHeight(x, z) + 44, z);
+  camera.position.copy(position).addScaledVector(forward, -67);
+  orbit.target.set(aheadX, sampleHeight(aheadX, aheadZ), aheadZ);
+  orbit.update();
+  render();
+}
+
+function frame(feature) {
+  const [x, z] = feature?.position ?? [0, 0];
+  orbit.target.set(x, sampleHeight(x, z), z);
   const size = feature
     ? Math.max(26, feature.end - feature.start + 14) * Math.max(1, 1.12 / camera.aspect)
     : Math.max(columns, rows) * step * Math.max(1.1, 1.26 / camera.aspect);
@@ -106,6 +129,16 @@ for (const [index, feature] of features.entries()) {
   picker.add(new Option(feature.title, index));
 }
 picker.addEventListener('change', () => {
+  if (picker.value === 'start') {
+    detail.textContent = 'От ворот по стартовой прямой, затем направо на основной круг.';
+    frameStart();
+    return;
+  }
+  if (picker.value === 'park') {
+    detail.textContent = 'Трибуны, парк гонщиков, парковка, медпункт и тренировочная дорожка.';
+    frame({ position: parkPosition, start: 0, end: 220 });
+    return;
+  }
   const feature = picker.value === '' ? null : features[Number(picker.value)];
   detail.textContent = feature
     ? `${feature.start}–${feature.end} м от начала круга · ${feature.gain_m.toLocaleString('ru-RU')} м над сглаженным полотном в новой версии`
@@ -139,7 +172,10 @@ viewport.addEventListener('keydown', event => {
 
 showVersion(Number(document.querySelector('[name="version"]:checked').value));
 resize();
-frame(null);
+const view = new URLSearchParams(location.search);
+if (view.has('start')) picker.value = 'start';
+if (view.has('park')) picker.value = 'park';
+picker.dispatchEvent(new Event('change'));
 new ResizeObserver(resize).observe(viewport);
 viewport.addEventListener('webglcontextlost', () => {
   document.querySelector('#status').hidden = false;

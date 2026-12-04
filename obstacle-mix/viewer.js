@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
-import { loadGroundMaterial } from './terrain-material.js?v=sand-ruts';
+import { loadGroundMaterial } from './terrain-material.js?v=full-lap';
 
 const viewport = document.querySelector('#viewport');
 const picker = document.querySelector('#feature');
@@ -13,13 +13,13 @@ const response = async (path) => {
   return result;
 };
 const [data, binary, environment, material] = await Promise.all([
-  response('terrain.json?v=finish-view').then(result => result.json()),
-  response('terrain.bin?v=sand-ruts').then(result => result.arrayBuffer()),
+  response('terrain.json?v=full-lap').then(result => result.json()),
+  response('terrain.bin?v=full-lap').then(result => result.arrayBuffer()),
   new GLTFLoader().loadAsync('scenery.glb'),
   loadGroundMaterial(),
 ]);
 
-const { columns, rows, step, features, sourceOrigin, startRoute, parkPosition, rutView, finishDirection } = data;
+const { columns, rows, step, features, sourceOrigin, startRoute, parkPosition, rutView, straightView, finishDirection } = data;
 const count = columns * rows;
 if (binary.byteLength !== 5 * count) throw new Error('Invalid terrain size');
 // Two little-endian uint16 elevation grids in centimetres, then one uint8 sand mask.
@@ -168,9 +168,12 @@ picker.addEventListener('change', () => {
     frameStart(true);
     return;
   }
-  if (picker.value === 'ruts') {
-    const [[x, z], [aheadX, aheadZ]] = rutView;
-    detail.textContent = 'Колея прорезана в полотне. Переключи «До / После» с этого ракурса.';
+  if (picker.value === 'ruts' || picker.value === 'straight') {
+    const straight = picker.value === 'straight';
+    const [[x, z], [aheadX, aheadZ]] = straight ? straightView : rutView;
+    detail.textContent = straight
+      ? 'Разная глубина колей и песчаные гребни на прямой перед волнами.'
+      : 'Колея прорезана в полотне. Переключи «До / После» с этого ракурса.';
     sky.visible = true;
     camera.position.set(x, sampleHeight(x, z) + 2.8, z);
     orbit.target.set(aheadX, sampleHeight(aheadX, aheadZ) + .4, aheadZ);
@@ -221,6 +224,7 @@ if (view.has('start')) picker.value = 'start';
 if (view.has('park')) picker.value = 'park';
 if (view.has('rider')) picker.value = 'rider';
 if (view.has('ruts')) picker.value = 'ruts';
+if (view.has('straight')) picker.value = 'straight';
 if (view.has('finish')) picker.value = '2';
 picker.dispatchEvent(new Event('change'));
 new ResizeObserver(resize).observe(viewport);

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export async function loadGroundMaterial() {
   const loader = new THREE.TextureLoader();
   const [grass, sand, grassNormal, sandNormal, detail] = await Promise.all(
-    ['grass.webp', 'sand.webp', 'grass-normal.webp', 'sand-normal.webp', 'terrain-detail.png']
+    ['grass.webp', 'sand.webp', 'grass-normal.webp', 'sand-normal.webp', 'terrain-detail.png?v=full-lap']
       .map(file => loader.loadAsync(`textures/${file}`)),
   );
   for (const texture of [grass, sand, grassNormal, sandNormal]) {
@@ -51,7 +51,7 @@ export async function loadGroundMaterial() {
                           + .06 * sin(metric.y / 22. + metric.x / 13.);
         float shade = 1. - .54 * detailSample.b;
         diffuseColor.rgb *= mix(grassAlbedo, sandAlbedo, blend) * macro * shade
-                          * (1. - .23 * treads * blend);`)
+                          * (1. - .29 * treads * blend);`)
       .replace('#include <normal_fragment_maps>', `
         vec3 grassBump = texture2D(normalMap, metric / 4.5).xyz * 2. - 1.;
         vec3 sandBump = texture2D(sandNormal, metric / 3.2).xyz * 2. - 1.;

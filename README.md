@@ -1,5 +1,7 @@
 # Песчаная трасса Ноябрьска
 
+[Obstacle Mix в 3D](https://jagorock-prog.github.io/noyabrsk-motocross-track/obstacle-mix/) — сравнение рельефа до и после и обзор 24 участков нового круга.
+
 [3D-карта и полный проезд](https://jagorock-prog.github.io/noyabrsk-motocross-track/) · [Зрительский ракурс](https://jagorock-prog.github.io/noyabrsk-motocross-track/sand/?view=Camera_Spectator_Start7) · [Обзор с трибун](https://jagorock-prog.github.io/noyabrsk-motocross-track/spectator-views.pdf) · [Старт и паддок](https://jagorock-prog.github.io/noyabrsk-motocross-track/sand/?view=Camera_Start_Area) · [Сосны у приземления](https://jagorock-prog.github.io/noyabrsk-motocross-track/sand/?view=Camera_Landing_Pines)
 
 [Скачать модель GLB](https://jagorock-prog.github.io/noyabrsk-motocross-track/sand/track.glb) · [Скачать видео](https://jagorock-prog.github.io/noyabrsk-motocross-track/sand/lap.mp4) · [Схема мотопарка](https://jagorock-prog.github.io/noyabrsk-motocross-track/park-plan.pdf)

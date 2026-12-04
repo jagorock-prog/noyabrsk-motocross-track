@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eff3ee">
+  <title>Ноябрьск · Obstacle Mix в 3D</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="viewer.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.182.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <main>
+    <a class="back" href="../">К материалам трассы</a>
+    <h1>Ноябрьск <span>Obstacle Mix</span></h1>
+    <div class="toolbar">
+      <fieldset disabled>
+        <legend>Рельеф</legend>
+        <label><input name="version" type="radio" value="0">До</label>
+        <label><input name="version" type="radio" value="1" checked>После</label>
+      </fieldset>
+      <label class="picker">Участок
+        <select id="feature" disabled><option value="">Весь круг</option></select>
+      </label>
+      <button id="reset" type="button" disabled>Сбросить ракурс</button>
+    </div>
+    <p id="feature-detail" aria-live="polite">24 участка нового круга</p>
+    <div id="viewport" tabindex="0" role="region" aria-label="Интерактивная 3D-карта Ноябрьска" aria-describedby="controls">
+      <p id="status" role="status">Загружаем 3D-рельеф…</p>
+    </div>
+    <p id="controls">Потяни, чтобы вращать. Колесо или щипок приближают. Стрелки вращают, «+» и «−» меняют масштаб при фокусе на карте.</p>
+    <p class="credits">Рельеф в масштабе 1:1, без объектов окружения. <a href="../CREDITS.txt">Авторы трассы</a> · <a href="https://forum.mx-bikes.com/index.php?topic=2508.0">Формы препятствий Umpossible</a></p>
+  </main>
+  <script type="module">
+    import('./viewer.js').catch(error => {
+      document.querySelector('#status').textContent = 'Не удалось открыть 3D-карту. Обнови страницу или открой её в браузере с WebGL.';
+      console.error(error);
+    });
+  </script>
+</body>
+</html>

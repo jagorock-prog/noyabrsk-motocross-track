@@ -1,0 +1,352 @@
+{
+  "columns": 759,
+  "rows": 1049,
+  "step": 0.5,
+  "features": [
+    {
+      "title": "01 · Кикер на первой прямой",
+      "template": "Steep Kicker 5ft",
+      "start": 55,
+      "end": 70,
+      "lift": 2.95,
+      "kind": "jump",
+      "gain_m": 2.91,
+      "max_uphill_pct": 56.3,
+      "lip_approach_pct": 53.7,
+      "position": [
+        3.335,
+        40.654
+      ]
+    },
+    {
+      "title": "02 · Отдельное приземление",
+      "template": "Long Lander 5ft",
+      "start": 75,
+      "end": 97,
+      "lift": 1.95,
+      "kind": "landing",
+      "gain_m": 1.94,
+      "max_uphill_pct": 35.3,
+      "position": [
+        18.607,
+        58.515
+      ]
+    },
+    {
+      "title": "03 · Стол с кикером",
+      "template": "Table w Kicker 3ft",
+      "start": 119,
+      "end": 144,
+      "lift": 3.8,
+      "kind": "jump",
+      "gain_m": 3.77,
+      "max_uphill_pct": 50.3,
+      "lip_approach_pct": 19.5,
+      "position": [
+        48.177,
+        93.096
+      ]
+    },
+    {
+      "title": "04 · Песчаные роллеры",
+      "template": "Sand Rollers",
+      "start": 239,
+      "end": 280,
+      "lift": 0.82,
+      "kind": "waves",
+      "gain_m": 0.81,
+      "max_uphill_pct": 31.8,
+      "position": [
+        75.226,
+        66.219
+      ]
+    },
+    {
+      "title": "05 · Двойка",
+      "template": "Finish Double",
+      "start": 322,
+      "end": 362,
+      "lift": 2.75,
+      "kind": "jump",
+      "gain_m": 2.75,
+      "max_uphill_pct": 59.3,
+      "lip_approach_pct": 50.1,
+      "position": [
+        33.847,
+        14.69
+      ]
+    },
+    {
+      "title": "06 · Тройка",
+      "template": "Standard Triple",
+      "start": 416,
+      "end": 454,
+      "lift": 2.75,
+      "kind": "jump",
+      "gain_m": 2.74,
+      "max_uphill_pct": 78.9,
+      "lip_approach_pct": 65.3,
+      "position": [
+        4.698,
+        -59.456
+      ]
+    },
+    {
+      "title": "07 · Стол с провалом",
+      "template": "Big Tabletop w Dip",
+      "start": 491,
+      "end": 529,
+      "lift": 3.02,
+      "kind": "jump",
+      "gain_m": 3.02,
+      "max_uphill_pct": 42.7,
+      "lip_approach_pct": 13.9,
+      "position": [
+        -17.44,
+        -130.131
+      ]
+    },
+    {
+      "title": "08 · Частые волны",
+      "template": "Whoops",
+      "start": 550,
+      "end": 590,
+      "lift": 0.63,
+      "kind": "waves",
+      "gain_m": 0.62,
+      "max_uphill_pct": 48.2,
+      "position": [
+        -12.665,
+        -189.596
+      ]
+    },
+    {
+      "title": "09 · Степ-ап двойной",
+      "template": "Step Up Double",
+      "start": 665,
+      "end": 708,
+      "lift": 2.0946173858642574,
+      "kind": "jump",
+      "gain_m": 2.09,
+      "max_uphill_pct": 32.9,
+      "lip_approach_pct": 13.8,
+      "position": [
+        -39.864,
+        -191.094
+      ]
+    },
+    {
+      "title": "10 · Ритм перед дугой",
+      "template": "Spaced Out Whoops",
+      "start": 801,
+      "end": 845,
+      "lift": 0.67,
+      "kind": "waves",
+      "gain_m": 0.66,
+      "max_uphill_pct": 45.6,
+      "position": [
+        -73.864,
+        -163.933
+      ]
+    },
+    {
+      "title": "11 · Одиночный резкий",
+      "template": "Steep Single 3ft",
+      "start": 943,
+      "end": 958,
+      "lift": 2.75,
+      "kind": "jump",
+      "gain_m": 2.69,
+      "max_uphill_pct": 65.9,
+      "lip_approach_pct": 56.9,
+      "position": [
+        -92.056,
+        -203.695
+      ]
+    },
+    {
+      "title": "12 · Длинный скат",
+      "template": "Long Lander 3ft",
+      "start": 968,
+      "end": 993,
+      "lift": 1.78,
+      "kind": "landing",
+      "gain_m": 1.77,
+      "max_uphill_pct": 34.0,
+      "position": [
+        -94.164,
+        -173.922
+      ]
+    },
+    {
+      "title": "13 · Редкие волны",
+      "template": "Tricky Whoops",
+      "start": 1074,
+      "end": 1128,
+      "lift": 0.81,
+      "kind": "waves",
+      "gain_m": 0.8,
+      "max_uphill_pct": 48.5,
+      "position": [
+        -117.253,
+        -166.159
+      ]
+    },
+    {
+      "title": "14 · Длинный стол",
+      "template": "5 ft Table",
+      "start": 1215,
+      "end": 1255,
+      "lift": 3.65,
+      "kind": "jump",
+      "gain_m": 3.64,
+      "max_uphill_pct": 42.7,
+      "lip_approach_pct": 3.0,
+      "position": [
+        -143.495,
+        -185.498
+      ]
+    },
+    {
+      "title": "15 · Ступени Dragon’s Back",
+      "template": "Dragons Back",
+      "start": 1358,
+      "end": 1388,
+      "lift": 3.35,
+      "kind": "jump",
+      "gain_m": 3.35,
+      "max_uphill_pct": 44.9,
+      "lip_approach_pct": 15.4,
+      "position": [
+        -138.801,
+        -60.517
+      ]
+    },
+    {
+      "title": "16 · Скат с гребня",
+      "template": "Dragons Back Lander",
+      "start": 1392,
+      "end": 1415,
+      "lift": 1.76,
+      "kind": "landing",
+      "gain_m": 1.76,
+      "max_uphill_pct": 62.2,
+      "position": [
+        -114.23,
+        -42.464
+      ]
+    },
+    {
+      "title": "17 · Тормозные кочки",
+      "template": "Оригинальные поперечные гребни",
+      "start": 174,
+      "end": 194,
+      "lift": 0.2599705711820855,
+      "kind": "brakes",
+      "gain_m": 0.22,
+      "max_uphill_pct": 23.1,
+      "position": [
+        93.526,
+        106.409
+      ]
+    },
+    {
+      "title": "18 · Тормозные кочки",
+      "template": "Оригинальные поперечные гребни",
+      "start": 286,
+      "end": 307,
+      "lift": 0.26552949513797786,
+      "kind": "brakes",
+      "gain_m": 0.23,
+      "max_uphill_pct": 27.0,
+      "position": [
+        41.137,
+        55.393
+      ]
+    },
+    {
+      "title": "19 · Тормозные кочки",
+      "template": "Оригинальные поперечные гребни",
+      "start": 591,
+      "end": 609,
+      "lift": 0.2681047260173858,
+      "kind": "brakes",
+      "gain_m": 0.22,
+      "max_uphill_pct": 31.6,
+      "position": [
+        -8.493,
+        -219.134
+      ]
+    },
+    {
+      "title": "20 · Тормозные кочки",
+      "template": "Оригинальные поперечные гребни",
+      "start": 861,
+      "end": 881,
+      "lift": 0.2732363436775151,
+      "kind": "brakes",
+      "gain_m": 0.23,
+      "max_uphill_pct": 26.6,
+      "position": [
+        -60.913,
+        -207.566
+      ]
+    },
+    {
+      "title": "21 · Тормозные кочки",
+      "template": "Оригинальные поперечные гребни",
+      "start": 1003,
+      "end": 1024,
+      "lift": 0.27035934788135585,
+      "kind": "brakes",
+      "gain_m": 0.22,
+      "max_uphill_pct": 20.5,
+      "position": [
+        -90.658,
+        -141.24
+      ]
+    },
+    {
+      "title": "22 · Тормозные кочки",
+      "template": "Оригинальные поперечные гребни",
+      "start": 1138,
+      "end": 1159,
+      "lift": 0.2685583423125429,
+      "kind": "brakes",
+      "gain_m": 0.23,
+      "max_uphill_pct": 23.3,
+      "position": [
+        -116.986,
+        -212.076
+      ]
+    },
+    {
+      "title": "23 · Тормозные кочки",
+      "template": "Оригинальные поперечные гребни",
+      "start": 1300,
+      "end": 1319,
+      "lift": 0.2628451791780668,
+      "kind": "brakes",
+      "gain_m": 0.22,
+      "max_uphill_pct": 27.5,
+      "position": [
+        -154.361,
+        -112.773
+      ]
+    },
+    {
+      "title": "24 · Тормозные кочки",
+      "template": "Оригинальные поперечные гребни",
+      "start": 1458,
+      "end": 1482,
+      "lift": 0.2530388640855959,
+      "kind": "brakes",
+      "gain_m": 0.23,
+      "max_uphill_pct": 19.1,
+      "position": [
+        -53.322,
+        -37.662
+      ]
+    }
+  ]
+}
